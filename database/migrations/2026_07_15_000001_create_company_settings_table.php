@@ -15,11 +15,11 @@ return new class extends Migration
 
             $table->id();
 
-            $table->string('company_name',150);
+            $table->string('company_name', 150);
 
-            $table->string('company_name_kh',150)->nullable();
+            $table->string('company_name_kh', 150)->nullable();
 
-            $table->string('owner_name',150)->nullable();
+            $table->string('owner_name', 150)->nullable();
 
             $table->string('logo')->nullable();
 
@@ -27,9 +27,9 @@ return new class extends Migration
 
             $table->text('address')->nullable();
 
-            $table->string('phone',50)->nullable();
+            $table->string('phone', 50)->nullable();
 
-            $table->string('mobile',50)->nullable();
+            $table->string('mobile', 50)->nullable();
 
             $table->string('email')->nullable();
 
@@ -43,15 +43,15 @@ return new class extends Migration
 
             $table->string('business_registration')->nullable();
 
-            $table->string('invoice_prefix',20)->default('INV');
+            $table->string('invoice_prefix', 20)->default('INV');
 
-            $table->string('purchase_prefix',20)->default('PUR');
+            $table->string('purchase_prefix', 20)->default('PUR');
 
-            $table->string('quotation_prefix',20)->default('QT');
+            $table->string('quotation_prefix', 20)->default('QT');
 
-            $table->string('currency',20)->default('USD');
+            $table->string('currency', 20)->default('USD');
 
-            $table->string('currency_symbol',10)->default('$');
+            $table->string('currency_symbol', 10)->default('$');
 
             $table->string('timezone')->default('Asia/Phnom_Penh');
 

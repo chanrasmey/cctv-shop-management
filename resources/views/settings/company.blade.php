@@ -30,6 +30,27 @@
 
 @endif
 
+@if($errors->any())
+
+<div class="alert alert-danger">
+
+    <h5>
+        <i class="fas fa-ban"></i>
+        Please fix the following errors before saving
+    </h5>
+
+    <ul class="mb-0">
+
+        @foreach($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+
+    </ul>
+
+</div>
+
+@endif
+
 <form
     action="{{ route('settings.company.update') }}"
     method="POST"
@@ -203,6 +224,298 @@
 
                 </div>
 
+                <div class="col-md-4">
+
+                    <div class="form-group">
+
+                        <label>Telegram</label>
+
+                        <input
+                            type="text"
+                            name="telegram"
+                            class="form-control"
+                            value="{{ old('telegram',$setting->telegram) }}">
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="form-group">
+
+                        <label>Facebook</label>
+
+                        <input
+                            type="text"
+                            name="facebook"
+                            class="form-control"
+                            value="{{ old('facebook',$setting->facebook) }}">
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <h3 class="card-title">
+
+                Legal & Registration
+
+            </h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-6">
+
+                    <div class="form-group">
+
+                        <label>Tax Number (VATTIN)</label>
+
+                        <input
+                            type="text"
+                            name="tax_number"
+                            class="form-control"
+                            value="{{ old('tax_number',$setting->tax_number) }}">
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="form-group">
+
+                        <label>Business Registration No.</label>
+
+                        <input
+                            type="text"
+                            name="business_registration"
+                            class="form-control"
+                            value="{{ old('business_registration',$setting->business_registration) }}">
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <h3 class="card-title">
+
+                Invoice & Currency
+
+            </h3>
+
+            <small class="text-muted">
+                These fields are required - the page cannot save without them.
+            </small>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-4">
+
+                    <div class="form-group">
+
+                        <label>Invoice Prefix <span class="text-danger">*</span></label>
+
+                        <input
+                            type="text"
+                            name="invoice_prefix"
+                            class="form-control @error('invoice_prefix') is-invalid @enderror"
+                            value="{{ old('invoice_prefix',$setting->invoice_prefix) }}"
+                            required>
+
+                        @error('invoice_prefix')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="form-group">
+
+                        <label>Purchase Prefix <span class="text-danger">*</span></label>
+
+                        <input
+                            type="text"
+                            name="purchase_prefix"
+                            class="form-control @error('purchase_prefix') is-invalid @enderror"
+                            value="{{ old('purchase_prefix',$setting->purchase_prefix) }}"
+                            required>
+
+                        @error('purchase_prefix')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="form-group">
+
+                        <label>Quotation Prefix <span class="text-danger">*</span></label>
+
+                        <input
+                            type="text"
+                            name="quotation_prefix"
+                            class="form-control @error('quotation_prefix') is-invalid @enderror"
+                            value="{{ old('quotation_prefix',$setting->quotation_prefix) }}"
+                            required>
+
+                        @error('quotation_prefix')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="form-group">
+
+                        <label>Currency Code <span class="text-danger">*</span></label>
+
+                        <input
+                            type="text"
+                            name="currency"
+                            class="form-control @error('currency') is-invalid @enderror"
+                            value="{{ old('currency',$setting->currency) }}"
+                            placeholder="USD"
+                            required>
+
+                        @error('currency')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="form-group">
+
+                        <label>Currency Symbol <span class="text-danger">*</span></label>
+
+                        <input
+                            type="text"
+                            name="currency_symbol"
+                            class="form-control @error('currency_symbol') is-invalid @enderror"
+                            value="{{ old('currency_symbol',$setting->currency_symbol) }}"
+                            placeholder="$"
+                            required>
+
+                        @error('currency_symbol')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="form-group">
+
+                        <label>Timezone <span class="text-danger">*</span></label>
+
+                        <input
+                            type="text"
+                            name="timezone"
+                            class="form-control @error('timezone') is-invalid @enderror"
+                            value="{{ old('timezone',$setting->timezone) }}"
+                            placeholder="Asia/Phnom_Penh"
+                            required>
+
+                        @error('timezone')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <h3 class="card-title">
+
+                Invoice Text
+
+            </h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="form-group">
+
+                <label>Invoice Footer</label>
+
+                <textarea
+                    name="invoice_footer"
+                    rows="2"
+                    class="form-control">{{ old('invoice_footer',$setting->invoice_footer) }}</textarea>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Warranty Policy</label>
+
+                <textarea
+                    name="warranty_policy"
+                    rows="2"
+                    class="form-control">{{ old('warranty_policy',$setting->warranty_policy) }}</textarea>
+
+            </div>
+
+            <div class="form-group mb-0">
+
+                <label>Receipt Note</label>
+
+                <textarea
+                    name="receipt_note"
+                    rows="2"
+                    class="form-control">{{ old('receipt_note',$setting->receipt_note) }}</textarea>
+
             </div>
 
         </div>
@@ -266,6 +579,31 @@
     </div>
 
     <div class="card">
+
+        <div class="card-body">
+
+            <div class="form-check">
+
+                <input
+                    type="hidden"
+                    name="is_active"
+                    value="0">
+
+                <input
+                    type="checkbox"
+                    class="form-check-input"
+                    id="is_active"
+                    name="is_active"
+                    value="1"
+                    @checked(old('is_active', $setting->is_active))>
+
+                <label class="form-check-label" for="is_active">
+                    Company profile is active
+                </label>
+
+            </div>
+
+        </div>
 
         <div class="card-footer text-right">
 

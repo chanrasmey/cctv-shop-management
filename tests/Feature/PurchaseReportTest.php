@@ -41,7 +41,7 @@ test('guests are redirected from the purchase report', function () {
 });
 
 test('authenticated users can view the purchase report', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->admin()->create());
 
     $response = $this->get(route('reports.purchases'));
 
@@ -52,7 +52,7 @@ test('authenticated users can view the purchase report', function () {
 });
 
 test('purchase report can be filtered by supplier and status', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
     $this->actingAs($user);
 
     $selectedSupplier = createReportSupplier('Selected CCTV Supplier');
@@ -85,7 +85,7 @@ test('purchase report can be filtered by supplier and status', function () {
 });
 
 test('purchase report subtracts purchase returns from net totals', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
     $this->actingAs($user);
 
     $supplier = createReportSupplier('Return Net Supplier');

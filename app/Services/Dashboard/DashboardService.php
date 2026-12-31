@@ -1,22 +1,26 @@
 <?php
 
 namespace App\Services\Dashboard;
+
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Customer;
-use App\Models\Supplier;
 use App\Models\Product;
 use App\Models\Sale;
+use App\Models\Supplier;
 use App\Services\Finance\FinancialSummaryService;
+use Illuminate\Database\Eloquent\Collection;
 
 class DashboardService
 {
     public function __construct(
         protected FinancialSummaryService $financial
-    ) {
-    }
+    ) {}
+
     /**
      * Dashboard statistics.
+     *
+     * @return array<string, int>
      */
     public function statistics(): array
     {
@@ -34,15 +38,18 @@ class DashboardService
 
         ];
     }
+
     /**
      * Dashboard data.
+     *
+     * @return array<string, mixed>
      */
     public function dashboard(): array
     {
         return [
 
             'statistics' => $this->statistics(),
-            
+
             'summary' => $this->financial->dashboardSummary(),
 
             'today_sales' => $this->todaySales(),
@@ -52,7 +59,7 @@ class DashboardService
             'today_profit' => $this->todayProfit(),
 
             'month_profit' => $this->monthProfit(),
-            
+
             'inventory_value' => $this->financial->inventoryValue(),
 
             'low_stock_products' => $this->lowStockProducts(),
@@ -63,10 +70,12 @@ class DashboardService
         ];
     }
 
-       /**
+    /**
      * Products below minimum stock.
+     *
+     * @return Collection<int, Product>
      */
-    public function lowStockProducts(int $limit = 10)
+    public function lowStockProducts(int $limit = 10): Collection
     {
         return Product::query()
             ->lowStock()
@@ -76,10 +85,12 @@ class DashboardService
             ->get();
     }
 
-       /**
+    /**
      * Recent completed sales.
+     *
+     * @return Collection<int, Sale>
      */
-    public function recentSales(int $limit = 10)
+    public function recentSales(int $limit = 10): Collection
     {
         return Sale::query()
             ->with([
@@ -91,10 +102,12 @@ class DashboardService
             ->get();
     }
 
-       /**
+    /**
      * Top selling products.
+     *
+     * @return Collection<int, Product>
      */
-    public function topSellingProducts(int $limit = 10)
+    public function topSellingProducts(int $limit = 10): Collection
     {
         return Product::query()
             ->with([
@@ -107,14 +120,15 @@ class DashboardService
             ->limit($limit)
             ->get();
     }
-        /**
+
+    /**
      * Today's sales amount.
      */
     public function todaySales(): float
     {
         return $this->financial->salesRevenue([
             'date_from' => today()->toDateString(),
-            'date_to'   => today()->toDateString(),
+            'date_to' => today()->toDateString(),
         ]);
     }
 
@@ -125,7 +139,7 @@ class DashboardService
     {
         return $this->financial->netProfit([
             'date_from' => today()->toDateString(),
-            'date_to'   => today()->toDateString(),
+            'date_to' => today()->toDateString(),
         ]);
     }
 
@@ -136,7 +150,7 @@ class DashboardService
     {
         return $this->financial->salesRevenue([
             'date_from' => now()->startOfMonth()->toDateString(),
-            'date_to'   => now()->endOfMonth()->toDateString(),
+            'date_to' => now()->endOfMonth()->toDateString(),
         ]);
     }
 
@@ -147,7 +161,7 @@ class DashboardService
     {
         return $this->financial->netProfit([
             'date_from' => now()->startOfMonth()->toDateString(),
-            'date_to'   => now()->endOfMonth()->toDateString(),
+            'date_to' => now()->endOfMonth()->toDateString(),
         ]);
     }
 }

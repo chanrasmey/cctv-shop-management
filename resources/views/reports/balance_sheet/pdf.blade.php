@@ -75,7 +75,7 @@
     @if(!empty($company?->logo))
 
         <img
-            src="{{ public_path('storage/'.$company->logo) }}"
+            src="{{ $company->logo_path }}"
             class="logo">
 
     @endif

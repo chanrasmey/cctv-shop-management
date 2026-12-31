@@ -95,8 +95,8 @@ tfoot td{
 
 <div class="header">
 
-@if(!empty($company?->logo) && file_exists(public_path('storage/'.$company->logo)))
-<img src="{{ public_path('storage/'.$company->logo) }}"
+@if(!empty($company?->logo_path))
+<img src="{{ $company->logo_path }}"
      style="height:70px;margin-bottom:10px;">
 @endif
 

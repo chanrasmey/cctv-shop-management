@@ -82,6 +82,43 @@ php artisan migrate
 php artisan db:seed
 ```
 
+> **Note (v0.9.3+):** `db:seed` now also runs
+> `RolesAndPermissionsSeeder`, which creates the Admin/Manager/Cashier
+> roles and permission catalog, and automatically grants the **Admin**
+> role to every pre-existing user account. Without running this after
+> pulling v0.9.3 or later, existing accounts will have no role
+> assigned and will not see "Users" or "Roles" in the System menu
+> (this is the menu correctly hiding items the account has no
+> permission for, not a bug - run the seeder to fix it). To re-run
+> just this seeder on an existing database without touching other
+> seed data:
+>
+> ```bash
+> php artisan db:seed --class="Database\Seeders\RolesAndPermissionsSeeder"
+> ```
+>
+> **If that still doesn't show Users/Roles in the sidebar** (e.g. your
+> account was created *after* the seeder already ran once, so the
+> "assign Admin to every pre-existing user" step never touched it),
+> use the `user:promote` console command instead - it works
+> regardless of timing or whether anyone can already access the
+> Users/Roles pages in the UI:
+>
+> ```bash
+> php artisan user:promote your-email@example.com
+> ```
+>
+> This assigns the Admin role directly by email from the command
+> line. Log out and back in (or just refresh) afterward.
+>
+> **If login itself says "This account has been deactivated"**, the
+> account's `is_active` flag is false, not its role. Reactivate it
+> directly:
+>
+> ```bash
+> php artisan user:activate your-email@example.com
+> ```
+
 ---
 
 # Build Frontend

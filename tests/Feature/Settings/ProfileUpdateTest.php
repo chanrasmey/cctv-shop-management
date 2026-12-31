@@ -79,8 +79,8 @@ test('correct password must be provided to delete account', function () {
         ]);
 
     $response->assertSessionHasErrorsIn('userDeletion', [
-    'password',
-]);
+        'password',
+    ]);
 
     expect($user->fresh())->not->toBeNull();
 });

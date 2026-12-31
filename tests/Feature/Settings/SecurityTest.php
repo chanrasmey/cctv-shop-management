@@ -48,9 +48,9 @@ test('correct password must be provided to update password', function () {
             'password_confirmation' => 'new-password',
         ]);
 
-   $response->assertSessionHasErrorsIn('updatePassword', [
-    'current_password',
-]);
+    $response->assertSessionHasErrorsIn('updatePassword', [
+        'current_password',
+    ]);
 
     expect(
         Hash::check('password', $user->fresh()->password)

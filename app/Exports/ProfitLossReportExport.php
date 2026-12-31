@@ -7,9 +7,12 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class ProfitLossReportExport
 {
+    /**
+     * @param  array<string, mixed>  $report
+     */
     public function export(array $report): Xlsx
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
 
         $sheet->setCellValue('A1', 'Profit & Loss Report');

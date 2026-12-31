@@ -3,6 +3,8 @@
 namespace App\Exports;
 
 use App\Models\CompanySetting;
+use App\Models\Sale;
+use Illuminate\Support\Enumerable;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
@@ -11,9 +13,13 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class SalesReportExport
 {
-    public function export($sales, array $filters = [])
+    /**
+     * @param  Enumerable<int, Sale>  $sales
+     * @param  array<string, mixed>  $filters
+     */
+    public function export(Enumerable $sales, array $filters = []): Xlsx
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
 
         $company = CompanySetting::first();
@@ -58,9 +64,9 @@ class SalesReportExport
 
         $sheet->setCellValue(
             'A5',
-            'Date : ' .
-            ($filters['date_from'] ?? 'All') .
-            '  -  ' .
+            'Date : '.
+            ($filters['date_from'] ?? 'All').
+            '  -  '.
             ($filters['date_to'] ?? 'All')
         );
 
@@ -77,13 +83,11 @@ class SalesReportExport
             'Balance',
         ];
 
-        $column = 'A';
+        foreach ($headers as $index => $header) {
 
-        foreach ($headers as $header) {
+            $column = chr(65 + $index);
 
-            $sheet->setCellValue($column . $row, $header);
-
-            $column++;
+            $sheet->setCellValue($column.$row, $header);
         }
 
         $sheet->getStyle("A{$row}:G{$row}")
@@ -107,13 +111,13 @@ class SalesReportExport
 
         foreach ($sales as $sale) {
 
-            $sheet->setCellValue('A' . $row, $sale->sale_date->format('Y-m-d'));
-            $sheet->setCellValue('B' . $row, $sale->invoice_no);
-            $sheet->setCellValue('C' . $row, optional($sale->customer)->name);
-            $sheet->setCellValue('D' . $row, $sale->details->count());
-            $sheet->setCellValue('E' . $row, $sale->grand_total);
-            $sheet->setCellValue('F' . $row, $sale->paid_amount);
-            $sheet->setCellValue('G' . $row, $sale->balance);
+            $sheet->setCellValue('A'.$row, $sale->sale_date->format('Y-m-d'));
+            $sheet->setCellValue('B'.$row, $sale->invoice_no);
+            $sheet->setCellValue('C'.$row, optional($sale->customer)->name);
+            $sheet->setCellValue('D'.$row, $sale->details->count());
+            $sheet->setCellValue('E'.$row, $sale->grand_total);
+            $sheet->setCellValue('F'.$row, $sale->paid_amount);
+            $sheet->setCellValue('G'.$row, $sale->balance);
 
             $totalSales += $sale->grand_total;
             $totalPaid += $sale->paid_amount;
@@ -123,10 +127,10 @@ class SalesReportExport
         }
 
         // Totals
-        $sheet->setCellValue('D' . $row, 'TOTAL');
-        $sheet->setCellValue('E' . $row, $totalSales);
-        $sheet->setCellValue('F' . $row, $totalPaid);
-        $sheet->setCellValue('G' . $row, $totalBalance);
+        $sheet->setCellValue('D'.$row, 'TOTAL');
+        $sheet->setCellValue('E'.$row, $totalSales);
+        $sheet->setCellValue('F'.$row, $totalPaid);
+        $sheet->setCellValue('G'.$row, $totalBalance);
 
         $sheet->getStyle("D{$row}:G{$row}")
             ->getFont()

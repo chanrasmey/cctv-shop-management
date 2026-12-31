@@ -2,13 +2,28 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property int $purchase_id
+ * @property int $product_id
+ * @property string $qty
+ * @property string $unit_cost
+ * @property string $discount_percent
+ * @property string $discount_amount
+ * @property string $subtotal
+ * @property string|null $remark
+ * @property-read Purchase $purchase
+ * @property-read Product|null $product
+ */
 class PurchaseDetail extends Model
 {
+    /** @use HasFactory<Factory<self>> */
     use HasFactory;
 
     protected $fillable = [
@@ -53,6 +68,8 @@ class PurchaseDetail extends Model
 
     /**
      * Purchase Header
+     *
+     * @return BelongsTo<Purchase, $this>
      */
     public function purchase(): BelongsTo
     {
@@ -61,12 +78,17 @@ class PurchaseDetail extends Model
 
     /**
      * Product
+     *
+     * @return BelongsTo<Product, $this>
      */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
 
+    /**
+     * @return HasMany<PurchaseReturnDetail, $this>
+     */
     public function returnDetails(): HasMany
     {
         return $this->hasMany(PurchaseReturnDetail::class);
@@ -83,7 +105,7 @@ class PurchaseDetail extends Model
      */
     public function calculateDiscount(): float
     {
-        return ($this->qty * $this->unit_cost) * ($this->discount_percent / 100);
+        return ((float) $this->qty * (float) $this->unit_cost) * ((float) $this->discount_percent / 100);
     }
 
     /**
@@ -91,7 +113,7 @@ class PurchaseDetail extends Model
      */
     public function calculateSubtotal(): float
     {
-        return ($this->qty * $this->unit_cost) - $this->calculateDiscount();
+        return ((float) $this->qty * (float) $this->unit_cost) - $this->calculateDiscount();
     }
 
     public function returnedQty(): float

@@ -9,11 +9,13 @@ class ProfitLossReportService
 {
     public function __construct(
         protected FinancialSummaryService $financial
-    ) {
-    }
+    ) {}
 
     /**
      * Generate Profit & Loss report data.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, float>
      */
     public function report(array $filters = []): array
     {
@@ -41,6 +43,6 @@ class ProfitLossReportService
      */
     public function filename(): string
     {
-        return 'profit_loss_' . now()->format('Ymd_His');
+        return 'profit_loss_'.now()->format('Ymd_His');
     }
 }

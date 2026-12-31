@@ -6,6 +6,7 @@ use App\Http\Requests\StorePurchaseReturnRequest;
 use App\Models\Purchase;
 use App\Models\PurchaseReturn;
 use App\Services\Purchases\PurchaseReturnService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Throwable;
@@ -26,15 +27,15 @@ class PurchaseReturnController extends Controller
     public function index(): View
     {
         $purchaseReturns = PurchaseReturn::with([
-                'supplier',
-                'purchase',
-                'user',
-            ])
+            'supplier',
+            'purchase',
+            'user',
+        ])
             ->latest()
             ->paginate(15);
 
         return view(
-            'purchase-returns.index',
+            'purchase_returns.index',
             compact('purchaseReturns')
         );
     }
@@ -52,7 +53,7 @@ class PurchaseReturnController extends Controller
         ]);
 
         return view(
-            'purchase-returns.create',
+            'purchase_returns.create',
             [
                 'purchase' => $purchase,
                 'returnNo' => $this->purchaseReturnService
@@ -118,10 +119,11 @@ class PurchaseReturnController extends Controller
         ]);
 
         return view(
-            'purchase-returns.show',
+            'purchase_returns.show',
             compact('purchaseReturn')
         );
     }
+
     /**
      * Cancel Purchase Return.
      */
@@ -171,7 +173,7 @@ class PurchaseReturnController extends Controller
         ]);
 
         return view(
-            'purchase-returns.print',
+            'purchase_returns.print',
             compact('purchaseReturn')
         );
     }
@@ -181,8 +183,7 @@ class PurchaseReturnController extends Controller
      */
     public function purchaseDetails(
         Purchase $purchase
-    )
-    {
+    ): JsonResponse {
         $purchase->load([
             'supplier',
             'details.product.unit',

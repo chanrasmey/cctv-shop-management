@@ -11,7 +11,6 @@ use App\Models\Unit;
 use App\Models\User;
 use App\Services\Purchases\PurchaseReturnService;
 use App\Services\Purchases\PurchaseService;
-use InvalidArgumentException;
 
 function createReturnServiceProduct(array $attributes = []): Product
 {
@@ -158,14 +157,13 @@ test('return quantity cannot exceed current stock', function () {
     );
     $detail = $purchase->details()->first();
 
-   $product->refresh();
+    $product->refresh();
 
-$product->update([
-    'stock' => 0
-]);
+    $product->update([
+        'stock' => 0,
+    ]);
 
-$product->refresh();
-
+    $product->refresh();
 
     app(PurchaseReturnService::class)->create(
         $purchase,

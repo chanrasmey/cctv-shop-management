@@ -10,11 +10,11 @@
 
     @csrf
 
-    @include('purchase-returns.partials.header')
+    @include('purchase_returns.partials.header')
 
-    @include('purchase-returns.partials.items')
+    @include('purchase_returns.partials.items')
 
-    @include('purchase-returns.partials.totals')
+    @include('purchase_returns.partials.totals')
 
 </form>
 
@@ -22,6 +22,6 @@
 
 @section('js')
 
-    @include('purchase-returns.partials.scripts')
+    @include('purchase_returns.partials.scripts')
 
 @endsection

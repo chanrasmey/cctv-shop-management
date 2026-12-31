@@ -15,214 +15,219 @@ class SalesController extends Controller
 {
     public function __construct(
         protected SaleService $saleService
-    ) {
-    }
+    ) {}
 
     /**
- * Display sales listing.
- */
-public function index(): View
-{
-    $sales = Sale::with([
+     * Display sales listing.
+     */
+    public function index(): View
+    {
+        $sales = Sale::with([
             'customer',
             'creator',
         ])
-        ->latestFirst()
-        ->paginate(15);
+            ->latestFirst()
+            ->paginate(15);
 
-    $todaySales = Sale::whereDate('sale_date', today())->count();
+        $todaySales = Sale::whereDate('sale_date', today())->count();
 
-    $todayRevenue = Sale::whereDate('sale_date', today())
-        ->sum('grand_total');
+        $todayRevenue = Sale::whereDate('sale_date', today())
+            ->sum('grand_total');
 
-    $monthSales = Sale::whereYear('sale_date', now()->year)
-        ->whereMonth('sale_date', now()->month)
-        ->count();
+        $monthSales = Sale::whereYear('sale_date', now()->year)
+            ->whereMonth('sale_date', now()->month)
+            ->count();
 
-    $monthRevenue = Sale::whereYear('sale_date', now()->year)
-        ->whereMonth('sale_date', now()->month)
-        ->sum('grand_total');
+        $monthRevenue = Sale::whereYear('sale_date', now()->year)
+            ->whereMonth('sale_date', now()->month)
+            ->sum('grand_total');
 
-    $totalSales = Sale::count();
+        $totalSales = Sale::count();
 
-    $totalRevenue = Sale::sum('grand_total');
+        $totalRevenue = Sale::sum('grand_total');
 
-    return view('sales.index', compact(
-        'sales',
-        'todaySales',
-        'todayRevenue',
-        'monthSales',
-        'monthRevenue',
-        'totalSales',
-        'totalRevenue'
-    ));
-}
-
+        return view('sales.index', compact(
+            'sales',
+            'todaySales',
+            'todayRevenue',
+            'monthSales',
+            'monthRevenue',
+            'totalSales',
+            'totalRevenue'
+        ));
+    }
 
     /**
- * Show create form.
- */
-public function create(): View
-{
-    $customers = Customer::orderBy('name')->get();
+     * Show create form.
+     */
+    public function create(): View
+    {
+        $customers = Customer::orderBy('name')->get();
 
-    $products = Product::with('unit')
-        ->active()
-        ->inStock()
-        ->orderBy('product_name')
-        ->get();
+        $products = Product::with('unit')
+            ->active()
+            ->inStock()
+            ->orderBy('product_name')
+            ->get();
 
-    return view(
-        'sales.create',
-        compact(
-            'customers',
-            'products'
-        )
-    );
-}
-   /**
- * Store a newly created sale.
- */
-public function store(
-    StoreSaleRequest $request
-): RedirectResponse
-{
-    try {
+        return view(
+            'sales.create',
+            compact(
+                'customers',
+                'products'
+            )
+        );
+    }
 
-        $sale = $this->saleService->store(
-            $request->validated()
+    /**
+     * Store a newly created sale.
+     */
+    public function store(
+        StoreSaleRequest $request
+    ): RedirectResponse {
+        try {
+
+            $sale = $this->saleService->store(
+                $request->validated()
+            );
+
+            return redirect()
+                ->route('sales.show', $sale)
+                ->with(
+                    'success',
+                    'Sale created successfully.'
+                );
+
+        } catch (\Throwable $e) {
+
+            report($e);
+
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    $e->getMessage()
+                );
+
+        }
+    }
+
+    /**
+     * Display sale.
+     */
+    public function show(
+        Sale $sale
+    ): View {
+
+        $sale->load([
+
+            'customer',
+
+            'creator',
+
+            'details.product.unit',
+
+        ]);
+
+        return view(
+            'sales.show',
+            compact('sale')
         );
 
-        return redirect()
-            ->route('sales.show', $sale)
-            ->with(
-                'success',
-                'Sale created successfully.'
-            );
-
-    } catch (\Throwable $e) {
-
-        report($e);
-
-        return back()
-            ->withInput()
-            ->with(
-                'error',
-                $e->getMessage()
-            );
-
     }
-}
 
-  /**
- * Display sale.
- */
-public function show(
-    Sale $sale
-): View {
+    /**
+     * Show edit form.
+     */
+    public function edit(
+        Sale $sale
+    ): View|RedirectResponse {
 
-    $sale->load([
+        if ($sale->isCancelled()) {
+            return redirect()
+                ->route('sales.show', $sale)
+                ->with('error', 'Cancelled sales cannot be modified.');
+        }
 
-        'customer',
+        $sale->load([
+            'details.product',
+        ]);
 
-        'creator',
+        $customers = Customer::orderBy('name')->get();
 
-        'details.product.unit',
+        $products = Product::with('unit')
+            ->active()
+            ->orderBy('product_name')
+            ->get();
 
-    ]);
-
-    return view(
-        'sales.show',
-        compact('sale')
-    );
-
-}
-/**
- * Show edit form.
- */
-public function edit(
-    Sale $sale
-): View {
-
-    $sale->load([
-        'details.product'
-    ]);
-
-    $customers = Customer::orderBy('name')->get();
-
-    $products = Product::with('unit')
-        ->active()
-        ->orderBy('product_name')
-        ->get();
-
-    return view(
-        'sales.edit',
-        compact(
-            'sale',
-            'customers',
-            'products'
-        )
-    );
-
-}
-   /**
- * Update sale.
- */
-public function update(
-    UpdateSaleRequest $request,
-    Sale $sale
-): RedirectResponse
-{
-    try {
-
-        $this->saleService->update(
-            $sale,
-            $request->validated()
+        return view(
+            'sales.edit',
+            compact(
+                'sale',
+                'customers',
+                'products'
+            )
         );
 
-        return redirect()
-            ->route('sales.show', $sale)
-            ->with(
-                'success',
-                'Sale updated successfully.'
-            );
-
-    } catch (\Throwable $e) {
-
-        report($e);
-
-        return back()
-            ->withInput()
-            ->with(
-                'error',
-                $e->getMessage()
-            );
-
     }
-}
 
-   /**
- * Print invoice.
- */
-public function print(
-    Sale $sale
-): View
-{
-    $sale->load([
+    /**
+     * Update sale.
+     */
+    public function update(
+        UpdateSaleRequest $request,
+        Sale $sale
+    ): RedirectResponse {
+        try {
 
-        'customer',
+            $this->saleService->update(
+                $sale,
+                $request->validated()
+            );
 
-        'creator',
+            return redirect()
+                ->route('sales.show', $sale)
+                ->with(
+                    'success',
+                    'Sale updated successfully.'
+                );
 
-        'details.product.unit',
+        } catch (\Throwable $e) {
 
-    ]);
+            report($e);
 
-    return view(
-        'sales.print',
-        compact('sale')
-    );
-}
+            return back()
+                ->withInput()
+                ->with(
+                    'error',
+                    $e->getMessage()
+                );
+
+        }
+    }
+
+    /**
+     * Print invoice.
+     */
+    public function print(
+        Sale $sale
+    ): View {
+        $sale->load([
+
+            'customer',
+
+            'creator',
+
+            'details.product.unit',
+
+        ]);
+
+        return view(
+            'sales.print',
+            compact('sale')
+        );
+    }
+
     /**
      * Duplicate an existing sale.
      */
@@ -237,34 +242,58 @@ public function print(
                 'Sale duplication will be implemented in a future version.'
             );
     }
+
     /**
- * Delete sale.
- */
-public function destroy(
-    Sale $sale
-): RedirectResponse
-{
-    try {
+     * Cancel sale.
+     */
+    public function cancel(
+        Sale $sale
+    ): RedirectResponse {
+        try {
+            $sale = $this->saleService->cancel($sale);
 
-        $this->saleService->delete($sale);
+            return redirect()
+                ->route('sales.show', $sale)
+                ->with(
+                    'success',
+                    'Sale '.$sale->sale_no.' cancelled successfully.'
+                );
+        } catch (\Throwable $e) {
+            report($e);
 
-        return redirect()
-            ->route('sales.index')
-            ->with(
-                'success',
-                'Sale deleted successfully.'
+            return back()->with(
+                'error',
+                $e->getMessage()
+            );
+        }
+    }
+
+    /**
+     * Delete sale.
+     */
+    public function destroy(
+        Sale $sale
+    ): RedirectResponse {
+        try {
+
+            $this->saleService->delete($sale);
+
+            return redirect()
+                ->route('sales.index')
+                ->with(
+                    'success',
+                    'Sale deleted successfully.'
+                );
+
+        } catch (\Throwable $e) {
+
+            report($e);
+
+            return back()->with(
+                'error',
+                $e->getMessage()
             );
 
-    } catch (\Throwable $e) {
-
-        report($e);
-
-        return back()->with(
-            'error',
-            $e->getMessage()
-        );
-
+        }
     }
 }
-}
-        

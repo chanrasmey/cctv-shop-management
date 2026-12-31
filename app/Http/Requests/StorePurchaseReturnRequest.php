@@ -17,6 +17,8 @@ class StorePurchaseReturnRequest extends FormRequest
 
     /**
      * Validation Rules
+     *
+     * @return array<string, mixed>
      */
     public function rules(): array
     {
@@ -148,6 +150,7 @@ class StorePurchaseReturnRequest extends FormRequest
 
             if ($expected === null) {
                 $expected = $count;
+
                 continue;
             }
 
@@ -195,26 +198,19 @@ class StorePurchaseReturnRequest extends FormRequest
     {
         return [
 
-            'return_date.required'
-                => 'Return date is required.',
+            'return_date.required' => 'Return date is required.',
 
-            'purchase_id.required'
-                => 'Purchase is required.',
+            'purchase_id.required' => 'Purchase is required.',
 
-            'supplier_id.required'
-                => 'Supplier is required.',
+            'supplier_id.required' => 'Supplier is required.',
 
-            'purchase_detail_id.required'
-                => 'Please select at least one item.',
+            'purchase_detail_id.required' => 'Please select at least one item.',
 
-            'purchase_detail_id.min'
-                => 'Please select at least one item.',
+            'purchase_detail_id.min' => 'Please select at least one item.',
 
-            'qty.*.gt'
-                => 'Return quantity must be greater than zero.',
+            'qty.*.gt' => 'Return quantity must be greater than zero.',
 
-            'subtotal.required'
-                => 'Subtotal is required.',
+            'subtotal.required' => 'Subtotal is required.',
 
         ];
     }

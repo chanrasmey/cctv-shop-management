@@ -156,7 +156,7 @@ body{
 @if(!empty($company?->logo))
 
 <img
-    src="{{ public_path('storage/'.$company->logo) }}"
+    src="{{ $company->logo_url }}"
     width="75">
 
 @endif
@@ -206,7 +206,7 @@ Generated :
                     'id',
                     $filters['category_id'] ?? null
                 )
-            )->category_name ?? 'All Categories'
+            )->name ?? 'All Categories'
         }}
     </td>
 </tr>
@@ -220,7 +220,7 @@ Generated :
                     'id',
                     $filters['brand_id'] ?? null
                 )
-            )->brand_name ?? 'All Brands'
+            )->name ?? 'All Brands'
         }}
     </td>
 </tr>
@@ -304,11 +304,11 @@ Generated :
 
     <td>{{ $product->product_name }}</td>
 
-    <td>{{ $product->category->category_name ?? '-' }}</td>
+    <td>{{ $product->category->name ?? '-' }}</td>
 
-    <td>{{ $product->brand->brand_name ?? '-' }}</td>
+    <td>{{ $product->brand->name ?? '-' }}</td>
 
-    <td>{{ $product->unit->unit_name ?? '-' }}</td>
+    <td>{{ $product->unit->name ?? '-' }}</td>
 
     <td class="text-center">
 

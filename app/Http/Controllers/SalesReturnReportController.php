@@ -6,10 +6,14 @@ use App\Exports\SalesReturnReportExport;
 use App\Services\Reports\PdfReportService;
 use App\Services\Reports\SalesReturnReportService;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SalesReturnReportController extends Controller
 {
     protected SalesReturnReportService $service;
+
     protected PdfReportService $pdfService;
 
     public function __construct(
@@ -20,7 +24,7 @@ class SalesReturnReportController extends Controller
         $this->pdfService = $pdfService;
     }
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $filters = $request->only([
             'date_from',
@@ -30,15 +34,15 @@ class SalesReturnReportController extends Controller
         ]);
 
         return view('reports.sales_returns.index', [
-            'returns'   => $this->service->returns($filters),
-            'summary'   => $this->service->summary($filters),
+            'returns' => $this->service->returns($filters),
+            'summary' => $this->service->summary($filters),
             'customers' => $this->service->customers(),
-            'statuses'  => $this->service->statuses(),
-            'filters'   => $filters,
+            'statuses' => $this->service->statuses(),
+            'filters' => $filters,
         ]);
     }
 
-    public function print(Request $request)
+    public function print(Request $request): View
     {
         $filters = $request->only([
             'date_from',
@@ -48,16 +52,16 @@ class SalesReturnReportController extends Controller
         ]);
 
         return view('reports.sales_returns.print', [
-            'returns'   => $this->service->returnsForPrint($filters),
-            'summary'   => $this->service->summary($filters),
+            'returns' => $this->service->returnsForPrint($filters),
+            'summary' => $this->service->summary($filters),
             'customers' => $this->service->customers(),
-            'statuses'  => $this->service->statuses(),
-            'filters'   => $filters,
-            'company'   => $this->service->company(),
+            'statuses' => $this->service->statuses(),
+            'filters' => $filters,
+            'company' => $this->service->company(),
         ]);
     }
 
-    public function excel(Request $request)
+    public function excel(Request $request): StreamedResponse
     {
         $filters = $request->only([
             'date_from',
@@ -68,11 +72,11 @@ class SalesReturnReportController extends Controller
 
         $returns = $this->service->returnsForPrint($filters);
 
-        $writer = (new SalesReturnReportExport())
+        $writer = (new SalesReturnReportExport)
             ->export($returns, $filters);
 
-        $filename = 'Sales_Return_Report_' .
-            now()->format('Ymd_His') .
+        $filename = 'Sales_Return_Report_'.
+            now()->format('Ymd_His').
             '.xlsx';
 
         return response()->streamDownload(
@@ -81,13 +85,12 @@ class SalesReturnReportController extends Controller
             },
             $filename,
             [
-                'Content-Type' =>
-                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             ]
         );
     }
 
-    public function pdf(Request $request)
+    public function pdf(Request $request): Response
     {
         $filters = $request->only([
             'date_from',
@@ -99,16 +102,16 @@ class SalesReturnReportController extends Controller
         return $this->pdfService->download(
             'reports.sales_returns.pdf',
             [
-                'returns'   => $this->service->returnsForPrint($filters),
-                'summary'   => $this->service->summary($filters),
+                'returns' => $this->service->returnsForPrint($filters),
+                'summary' => $this->service->summary($filters),
                 'customers' => $this->service->customers(),
-                'statuses'  => $this->service->statuses(),
-                'filters'   => $filters,
-                'company'   => $this->service->company(),
+                'statuses' => $this->service->statuses(),
+                'filters' => $filters,
+                'company' => $this->service->company(),
                 'generated' => now(),
             ],
-            'Sales_Return_Report_' .
-            now()->format('Ymd_His') .
+            'Sales_Return_Report_'.
+            now()->format('Ymd_His').
             '.pdf'
         );
     }

@@ -9,6 +9,10 @@ class CompanySeeder extends Seeder
 {
     public function run(): void
     {
+        if (Company::query()->exists()) {
+            return;
+        }
+
         Company::create([
             'company_name' => 'My CCTV Shop',
             'owner_name' => 'Administrator',

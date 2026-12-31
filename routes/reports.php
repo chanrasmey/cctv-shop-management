@@ -12,7 +12,7 @@ use App\Http\Controllers\StockReportController;
 use App\Http\Controllers\StockValuationReportController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['auth'])
+Route::middleware(['auth', 'permission:reports.view'])
     ->prefix('reports')
     ->name('reports.')
     ->group(function () {

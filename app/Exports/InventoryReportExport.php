@@ -2,32 +2,39 @@
 
 namespace App\Exports;
 
+use App\Models\Brand;
+use App\Models\Category;
 use App\Models\CompanySetting;
 use App\Models\Product;
-use Illuminate\Support\Collection;
+use App\Models\Supplier;
+use Illuminate\Database\Eloquent\Builder;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class InventoryReportExport
 {
+    /** @var array<string, mixed> */
     protected array $filters;
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function __construct(array $filters = [])
     {
         $this->filters = $filters;
     }
 
-    public function download(string $filename = 'inventory-report.xlsx')
+    public function download(string $filename = 'inventory-report.xlsx'): StreamedResponse
     {
         $spreadsheet = $this->buildSpreadsheet();
 
         return response()->streamDownload(function () use ($spreadsheet) {
             (new Xlsx($spreadsheet))->save('php://output');
         }, $filename, [
-            'Content-Type' =>
-                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ]);
     }
 
@@ -37,7 +44,8 @@ class InventoryReportExport
 
         $products = $this->query()->get();
 
-        $sheet = (new Spreadsheet())->getActiveSheet();
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
 
         $row = 1;
 
@@ -60,17 +68,17 @@ class InventoryReportExport
         $row += 2;
 
         $sheet->setCellValue("A{$row}", 'Category');
-        $sheet->setCellValue("B{$row}", $this->filters['category_name'] ?? 'All');
+        $sheet->setCellValue("B{$row}", $this->filters['category_name'] ?? (! empty($this->filters['category_id']) ? Category::find((int) $this->filters['category_id'])?->name : null) ?? 'All');
 
         $row++;
 
         $sheet->setCellValue("A{$row}", 'Brand');
-        $sheet->setCellValue("B{$row}", $this->filters['brand_name'] ?? 'All');
+        $sheet->setCellValue("B{$row}", $this->filters['brand_name'] ?? (! empty($this->filters['brand_id']) ? Brand::find((int) $this->filters['brand_id'])?->name : null) ?? 'All');
 
         $row++;
 
         $sheet->setCellValue("A{$row}", 'Supplier');
-        $sheet->setCellValue("B{$row}", $this->filters['supplier_name'] ?? 'All');
+        $sheet->setCellValue("B{$row}", $this->filters['supplier_name'] ?? (! empty($this->filters['supplier_id']) ? Supplier::find((int) $this->filters['supplier_id'])?->company_name : null) ?? 'All');
 
         $row++;
 
@@ -99,7 +107,7 @@ class InventoryReportExport
 
         foreach ($headers as $index => $header) {
 
-            $cell = chr(65 + $index) . $row;
+            $cell = chr(65 + $index).$row;
 
             $sheet->setCellValue($cell, $header);
 
@@ -122,15 +130,15 @@ class InventoryReportExport
         }
 
         $row++;
-                $startDataRow = $row;
+        $startDataRow = $row;
 
         foreach ($products as $product) {
 
-            $inventoryValue = $product->stock * $product->average_cost;
+            $inventoryValue = (float) $product->stock * (float) $product->average_cost;
 
-            if ($product->stock <= 0) {
+            if ((float) $product->stock <= 0) {
                 $status = 'Out of Stock';
-            } elseif ($product->stock <= ($product->minimum_stock ?? 0)) {
+            } elseif ((float) $product->stock <= (float) $product->minimum_stock) {
                 $status = 'Low Stock';
             } else {
                 $status = 'In Stock';
@@ -138,9 +146,9 @@ class InventoryReportExport
 
             $sheet->setCellValue("A{$row}", $product->sku);
             $sheet->setCellValue("B{$row}", $product->product_name);
-            $sheet->setCellValue("C{$row}", $product->category->category_name ?? '-');
-            $sheet->setCellValue("D{$row}", $product->brand->brand_name ?? '-');
-            $sheet->setCellValue("E{$row}", $product->unit->unit_name ?? '-');
+            $sheet->setCellValue("C{$row}", $product->category->name ?? '-');
+            $sheet->setCellValue("D{$row}", $product->brand->name ?? '-');
+            $sheet->setCellValue("E{$row}", $product->unit->name ?? '-');
             $sheet->setCellValue("F{$row}", (float) $product->stock);
             $sheet->setCellValue("G{$row}", (float) $product->average_cost);
             $sheet->setCellValue("H{$row}", (float) $product->sell_price);
@@ -216,12 +224,16 @@ class InventoryReportExport
 
         $sheet->setCellValue(
             "A{$row}",
-            'Generated : ' . now()->format('Y-m-d H:i:s')
+            'Generated : '.now()->format('Y-m-d H:i:s')
         );
-                return $spreadsheet;
+
+        return $spreadsheet;
     }
 
-    protected function query()
+    /**
+     * @return Builder<Product>
+     */
+    protected function query(): Builder
     {
         return Product::query()
             ->with([
@@ -232,7 +244,7 @@ class InventoryReportExport
             ])
 
             ->when(
-                !empty($this->filters['category_id']),
+                ! empty($this->filters['category_id']),
                 fn ($query) => $query->where(
                     'category_id',
                     $this->filters['category_id']
@@ -240,7 +252,7 @@ class InventoryReportExport
             )
 
             ->when(
-                !empty($this->filters['brand_id']),
+                ! empty($this->filters['brand_id']),
                 fn ($query) => $query->where(
                     'brand_id',
                     $this->filters['brand_id']
@@ -248,7 +260,7 @@ class InventoryReportExport
             )
 
             ->when(
-                !empty($this->filters['supplier_id']),
+                ! empty($this->filters['supplier_id']),
                 fn ($query) => $query->where(
                     'supplier_id',
                     $this->filters['supplier_id']
@@ -256,7 +268,7 @@ class InventoryReportExport
             )
 
             ->when(
-                !empty($this->filters['keyword']),
+                ! empty($this->filters['keyword']),
                 function ($query) {
 
                     $keyword = trim($this->filters['keyword']);
@@ -264,8 +276,8 @@ class InventoryReportExport
                     $query->where(function ($q) use ($keyword) {
 
                         $q->where('product_name', 'like', "%{$keyword}%")
-                          ->orWhere('sku', 'like', "%{$keyword}%")
-                          ->orWhere('barcode', 'like', "%{$keyword}%");
+                            ->orWhere('sku', 'like', "%{$keyword}%")
+                            ->orWhere('barcode', 'like', "%{$keyword}%");
 
                     });
 
@@ -273,7 +285,7 @@ class InventoryReportExport
             )
 
             ->when(
-                !empty($this->filters['stock_status']),
+                ! empty($this->filters['stock_status']),
                 function ($query) {
 
                     switch ($this->filters['stock_status']) {
@@ -284,7 +296,7 @@ class InventoryReportExport
 
                         case 'low_stock':
                             $query->whereColumn('stock', '<=', 'minimum_stock')
-                                  ->where('stock', '>', 0);
+                                ->where('stock', '>', 0);
                             break;
 
                         case 'out_of_stock':

@@ -2,15 +2,19 @@
 
 namespace App\Exports;
 
+use App\Models\StockMovement;
 use Illuminate\Support\Enumerable;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class StockCardReportExport
 {
+    /**
+     * @param  Enumerable<int, StockMovement>  $movements
+     */
     public function export(Enumerable $movements): Xlsx
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
 
         $headers = [

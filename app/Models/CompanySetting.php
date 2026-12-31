@@ -60,6 +60,7 @@ class CompanySetting extends Model
     |--------------------------------------------------------------------------
     */
 
+    /** @return BelongsTo<User, $this> */
     public function updater(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
@@ -76,14 +77,14 @@ class CompanySetting extends Model
         return static::firstOrCreate(
             ['id' => 1],
             [
-                'company_name'      => 'My CCTV Shop',
-                'invoice_prefix'    => 'INV',
-                'purchase_prefix'   => 'PUR',
-                'quotation_prefix'  => 'QT',
-                'currency'          => 'USD',
-                'currency_symbol'   => '$',
-                'timezone'          => 'Asia/Phnom_Penh',
-                'is_active'         => true,
+                'company_name' => 'My CCTV Shop',
+                'invoice_prefix' => 'INV',
+                'purchase_prefix' => 'PUR',
+                'quotation_prefix' => 'QT',
+                'currency' => 'USD',
+                'currency_symbol' => '$',
+                'timezone' => 'Asia/Phnom_Penh',
+                'is_active' => true,
             ]
         );
     }
@@ -96,19 +97,48 @@ class CompanySetting extends Model
 
     public function getLogoUrlAttribute(): ?string
     {
-        if (!$this->logo) {
+        if (! $this->logo) {
             return null;
         }
 
-        return asset('storage/' . $this->logo);
+        return route('storage.file', ['path' => $this->logo]);
     }
 
     public function getFaviconUrlAttribute(): ?string
     {
-        if (!$this->favicon) {
+        if (! $this->favicon) {
             return null;
         }
 
-        return asset('storage/' . $this->favicon);
+        return route('storage.file', ['path' => $this->favicon]);
+    }
+
+    /**
+     * Real filesystem path, for PDF generation (dompdf) which needs
+     * an actual file path rather than a URL. Reads directly from
+     * storage/app/public - bypasses the public/storage symlink
+     * entirely, so PDFs render correctly even when that symlink is
+     * missing or was never created.
+     */
+    public function getLogoPathAttribute(): ?string
+    {
+        if (! $this->logo) {
+            return null;
+        }
+
+        $path = storage_path('app/public/'.$this->logo);
+
+        return file_exists($path) ? $path : null;
+    }
+
+    public function getFaviconPathAttribute(): ?string
+    {
+        if (! $this->favicon) {
+            return null;
+        }
+
+        $path = storage_path('app/public/'.$this->favicon);
+
+        return file_exists($path) ? $path : null;
     }
 }

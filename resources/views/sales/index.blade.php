@@ -18,6 +18,20 @@
 
 @section('content')
 
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible">
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+        {{ session('success') }}
+    </div>
+@endif
+
+@if(session('error'))
+    <div class="alert alert-danger alert-dismissible">
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+        {{ session('error') }}
+    </div>
+@endif
+
 <div class="row">
 
     <div class="col-lg-3 col-md-6">
@@ -109,6 +123,8 @@
     </div>
 
 </div>
+
+<div class="card">
 
 <div class="card-header">
 
@@ -233,6 +249,12 @@
                 Draft
             </span>
 
+        @elseif($sale->status=='Cancelled')
+
+            <span class="badge badge-danger">
+                Cancelled
+            </span>
+
         @else
 
             <span class="badge badge-secondary">
@@ -270,13 +292,35 @@
 
             </a>
 
-            <a
-                href="{{ route('sales.edit',$sale) }}"
-                class="btn btn-warning">
+            @if(! $sale->isCancelled())
+                <a
+                    href="{{ route('sales.edit',$sale) }}"
+                    class="btn btn-warning">
 
-                <i class="fas fa-edit"></i>
+                    <i class="fas fa-edit"></i>
 
-            </a>
+                </a>
+
+                <form
+                    action="{{ route('sales.cancel',$sale) }}"
+                    method="POST"
+                    style="display:inline">
+
+                    @csrf
+                    @method('PATCH')
+
+                    <button
+                        type="submit"
+                        class="btn btn-dark"
+                        title="Cancel Sale"
+                        onclick="return confirm('Cancel this sale? Completed sales will restore stock.')">
+
+                        <i class="fas fa-ban"></i>
+
+                    </button>
+
+                </form>
+            @endif
 
             <form
                 action="{{ route('sales.destroy',$sale) }}"

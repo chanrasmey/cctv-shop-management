@@ -11,29 +11,29 @@ return new class extends Migration
      */
     public function up(): void
     {
-       Schema::create('suppliers', function (Blueprint $table) {
-        $table->id();
+        Schema::create('suppliers', function (Blueprint $table) {
+            $table->id();
 
-        $table->string('supplier_code')->unique();
+            $table->string('supplier_code')->unique();
 
-        $table->string('company_name');
+            $table->string('company_name');
 
-        $table->string('contact_person')->nullable();
+            $table->string('contact_person')->nullable();
 
-        $table->string('phone')->nullable();
+            $table->string('phone')->nullable();
 
-        $table->string('email')->nullable();
+            $table->string('email')->nullable();
 
-        $table->text('address')->nullable();
+            $table->text('address')->nullable();
 
-        $table->string('tax_number')->nullable();
+            $table->string('tax_number')->nullable();
 
-        $table->decimal('opening_balance',12,2)->default(0);
+            $table->decimal('opening_balance', 12, 2)->default(0);
 
-        $table->boolean('status')->default(true);
+            $table->boolean('status')->default(true);
 
-        $table->timestamps();
-    });
+            $table->timestamps();
+        });
     }
 
     /**

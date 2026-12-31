@@ -251,7 +251,7 @@
 
                 <div class="mb-3">
 
-                    <img src="{{ asset('storage/'.$product->image) }}"
+                    <img src="{{ $product->image_url }}"
                          width="180"
                          class="img-thumbnail">
 

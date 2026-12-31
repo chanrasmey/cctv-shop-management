@@ -2,11 +2,27 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int $purchase_return_id
+ * @property int $purchase_detail_id
+ * @property int $product_id
+ * @property string $qty
+ * @property string $unit_cost
+ * @property string $subtotal
+ * @property string|null $reason
+ * @property-read PurchaseReturn|null $purchaseReturn
+ * @property-read PurchaseDetail|null $purchaseDetail
+ * @property-read Product|null $product
+ */
 class PurchaseReturnDetail extends Model
 {
+    /** @use HasFactory<Factory<self>> */
     use HasFactory;
 
     protected $fillable = [
@@ -20,9 +36,9 @@ class PurchaseReturnDetail extends Model
     ];
 
     protected $casts = [
-        'qty'       => 'decimal:2',
+        'qty' => 'decimal:2',
         'unit_cost' => 'decimal:2',
-        'subtotal'  => 'decimal:2',
+        'subtotal' => 'decimal:2',
     ];
 
     /*
@@ -31,17 +47,26 @@ class PurchaseReturnDetail extends Model
     |--------------------------------------------------------------------------
     */
 
-    public function purchaseReturn()
+    /**
+     * @return BelongsTo<PurchaseReturn, $this>
+     */
+    public function purchaseReturn(): BelongsTo
     {
         return $this->belongsTo(PurchaseReturn::class);
     }
 
-    public function purchaseDetail()
+    /**
+     * @return BelongsTo<PurchaseDetail, $this>
+     */
+    public function purchaseDetail(): BelongsTo
     {
         return $this->belongsTo(PurchaseDetail::class);
     }
 
-    public function product()
+    /**
+     * @return BelongsTo<Product, $this>
+     */
+    public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
@@ -59,12 +84,12 @@ class PurchaseReturnDetail extends Model
 
     public function getFormattedUnitCostAttribute(): string
     {
-        return number_format($this->unit_cost, 2);
+        return number_format((float) $this->unit_cost, 2);
     }
 
     public function getFormattedSubtotalAttribute(): string
     {
-        return number_format($this->subtotal, 2);
+        return number_format((float) $this->subtotal, 2);
     }
 
     /*
@@ -84,7 +109,7 @@ class PurchaseReturnDetail extends Model
     protected static function booted(): void
     {
         static::saving(function (PurchaseReturnDetail $detail) {
-            $detail->subtotal = $detail->calculateSubtotal();
+            $detail->subtotal = number_format($detail->calculateSubtotal(), 2, '.', '');
         });
 
         static::saved(function (PurchaseReturnDetail $detail) {

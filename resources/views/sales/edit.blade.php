@@ -6,9 +6,9 @@
 
 <div class="d-flex justify-content-between align-items-center">
 
-    <h1 class="m-0">
+    <h1>
 
-        <i class="fas fa-edit mr-2"></i>
+        <i class="fas fa-edit text-warning mr-2"></i>
 
         Edit Sale
 
@@ -16,21 +16,19 @@
 
     <div>
 
-        <a
-            href="{{ route('sales.show',$sale) }}"
-            class="btn btn-info">
+        <a href="{{ route('sales.show', $sale) }}"
+           class="btn btn-info">
 
-            <i class="fas fa-eye"></i>
+            <i class="fas fa-eye mr-1"></i>
 
             View
 
         </a>
 
-        <a
-            href="{{ route('sales.index') }}"
-            class="btn btn-secondary">
+        <a href="{{ route('sales.index') }}"
+           class="btn btn-secondary">
 
-            <i class="fas fa-arrow-left"></i>
+            <i class="fas fa-arrow-left mr-1"></i>
 
             Back
 
@@ -46,82 +44,91 @@
 
 @if($errors->any())
 
-<div class="alert alert-danger">
+    <div class="alert alert-danger">
 
-    <h5>
+        <h5>
+            <i class="fas fa-ban"></i>
+            Please fix the following errors
+        </h5>
 
-        <i class="fas fa-ban"></i>
+        <ul class="mb-0">
 
-        Please fix the following errors
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
 
-    </h5>
+        </ul>
 
-    <ul class="mb-0">
-
-        @foreach($errors->all() as $error)
-
-            <li>{{ $error }}</li>
-
-        @endforeach
-
-    </ul>
-
-</div>
+    </div>
 
 @endif
 
-<form
-    action="{{ route('sales.update',$sale) }}"
-    method="POST"
-    id="sale-form"
-    autocomplete="off">
+<form action="{{ route('sales.update', $sale) }}"
+      method="POST"
+      id="sale-form"
+      autocomplete="off">
 
     @csrf
     @method('PUT')
 
     <div class="card card-outline card-info">
 
-    <div class="card-header">
+        <div class="card-header">
 
-        <h3 class="card-title">
-            <i class="fas fa-receipt mr-1"></i>
-            Sale Information
-        </h3>
+            <h3 class="card-title">
+                <i class="fas fa-receipt mr-1"></i>
+                Sale Information
+            </h3>
 
-    </div>
+        </div>
 
-    <div class="card-body">
+        <div class="card-body">
 
-        <div class="row">
+            <div class="row">
 
-            <div class="col-md-3">
+                <div class="col-md-4">
 
-                <div class="form-group">
+                    <div class="form-group">
 
-                    <label>Sale Date</label>
+                        <label>Sale Date</label>
 
-                    <input
-                        type="date"
-                        name="sale_date"
-                        class="form-control"
-                        value="{{ old('sale_date', \Illuminate\Support\Carbon::parse($sale->sale_date)->toDateString()) }}"
-                        required>
+                        <input type="date"
+                               name="sale_date"
+                               class="form-control"
+                               value="{{ old('sale_date', \Illuminate\Support\Carbon::parse($sale->sale_date)->toDateString()) }}"
+                               required>
+
+                    </div>
 
                 </div>
 
-            </div>
+                <div class="col-md-4">
 
-            <div class="col-md-3">
+                    <div class="form-group">
 
-                <div class="form-group">
+                        <label>Sale No</label>
 
-                    <label>Status</label>
+                        <input type="text"
+                               class="form-control"
+                               value="{{ $sale->sale_no }}"
+                               readonly>
 
-                    <input
-                        type="text"
-                        class="form-control"
-                        value="{{ $sale->status }}"
-                        readonly>
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="form-group">
+
+                        <label>Invoice No</label>
+
+                        <input type="text"
+                               class="form-control"
+                               value="{{ $sale->invoice_no }}"
+                               readonly>
+
+                    </div>
 
                 </div>
 
@@ -131,62 +138,55 @@
 
     </div>
 
-</div>
     <div class="row">
 
-        <div class="col-md-12">
+        {{-- Left Column --}}
+        <div class="col-lg-9">
 
             @include('sales.partials.customer')
-
-        </div>
-
-    </div>
-
-    <div class="row">
-
-        <div class="col-md-12">
 
             @include('sales.partials.items')
 
         </div>
 
-    </div>
+        {{-- Right Column --}}
+        <div class="col-lg-3">
 
-    <div class="row">
+            @include('sales.partials.totals')
 
-        <div class="col-md-12">
-
-            @include('sales.partials.summary')
+            @include('sales.partials.payment')
 
         </div>
 
     </div>
 
-    <div class="card">
+    <div class="row">
 
-        <div class="card-body">
+        <div class="col-12">
 
-            <div class="text-right">
+            <div class="card">
 
-                <a
-                    href="{{ route('sales.index') }}"
-                    class="btn btn-secondary">
+                <div class="card-body text-right">
 
-                    <i class="fas fa-times"></i>
+                    <a href="{{ route('sales.show', $sale) }}"
+                       class="btn btn-secondary">
 
-                    Cancel
+                        <i class="fas fa-times mr-1"></i>
 
-                </a>
+                        Cancel
 
-                <button
-                    type="submit"
-                    class="btn btn-primary">
+                    </a>
 
-                    <i class="fas fa-save"></i>
+                    <button type="submit"
+                            class="btn btn-primary ml-2">
 
-                    Update Sale
+                        <i class="fas fa-save mr-1"></i>
 
-                </button>
+                        Update Sale
+
+                    </button>
+
+                </div>
 
             </div>
 
@@ -196,31 +196,43 @@
 
 </form>
 
-@stop
-
-@section('plugins.Select2', true)
-
-@section('plugins.Sweetalert2', true)
+@endsection
 
 @push('css')
 
 <style>
 
-.select2-container--default .select2-selection--single{
+#sale-items-table input[type="number"]{
 
-    height:38px;
-
-}
-
-.select2-container--default .select2-selection--single .select2-selection__rendered{
-
-    line-height:36px;
+    min-width:90px;
 
 }
 
-.select2-container--default .select2-selection--single .select2-selection__arrow{
+#sale-items-table td{
 
-    height:36px;
+    vertical-align:middle;
+
+}
+
+#grand_total_display{
+
+    font-size:1.35rem;
+
+    font-weight:bold;
+
+}
+
+#paid_amount{
+
+    font-size:1.15rem;
+
+    font-weight:bold;
+
+}
+
+.select2-container{
+
+    width:100%!important;
 
 }
 
@@ -228,52 +240,4 @@
 
 @endpush
 
-@push('js')
-
-<script>
-
-$(function(){
-
-    $('.select2').select2({
-
-        width:'100%',
-
-        placeholder:'Select',
-
-        allowClear:true
-
-    });
-
-    $('#sale-form').submit(function(){
-
-        if($('#sale-items-body tr').length===0){
-
-            Swal.fire({
-
-                icon:'warning',
-
-                title:'No Item',
-
-                text:'Please add at least one product.'
-
-            });
-
-            return false;
-
-        }
-
-        $(this)
-
-            .find('button[type=submit]')
-
-            .prop('disabled',true)
-
-            .html('<i class="fas fa-spinner fa-spin"></i> Updating...');
-
-    });
-
-});
-
-</script>
-
-@endpush
+@include('sales.partials.scripts')

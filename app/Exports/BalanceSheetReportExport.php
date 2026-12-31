@@ -7,9 +7,12 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class BalanceSheetReportExport
 {
+    /**
+     * @param  array<string, mixed>  $report
+     */
     public function export(array $report): Xlsx
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
 
         $sheet->setCellValue('A1', 'Balance Sheet Report');

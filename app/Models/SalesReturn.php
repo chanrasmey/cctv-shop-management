@@ -5,7 +5,22 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property string $return_no
+ * @property Carbon $return_date
+ * @property int $sale_id
+ * @property int|null $customer_id
+ * @property string $subtotal
+ * @property string|null $remark
+ * @property string $status
+ * @property int|null $created_by
+ * @property-read Sale $sale
+ * @property-read Customer|null $customer
+ * @property-read User|null $creator
+ */
 class SalesReturn extends Model
 {
     protected $fillable = [
@@ -30,16 +45,19 @@ class SalesReturn extends Model
     |--------------------------------------------------------------------------
     */
 
+    /** @return BelongsTo<Sale, $this> */
     public function sale(): BelongsTo
     {
         return $this->belongsTo(Sale::class);
     }
 
+    /** @return BelongsTo<Customer, $this> */
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(
@@ -48,6 +66,7 @@ class SalesReturn extends Model
         );
     }
 
+    /** @return HasMany<SalesReturnDetail, $this> */
     public function details(): HasMany
     {
         return $this->hasMany(

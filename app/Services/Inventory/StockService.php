@@ -30,7 +30,7 @@ class StockService
 
         $quantity = $this->normalize($quantity);
 
-	$this->validateQuantity($quantity);
+        $this->validateQuantity($quantity);
 
         $unitCost ??= (float) (
             $product->average_cost
@@ -82,9 +82,9 @@ class StockService
 
         $quantity = $this->normalize($quantity);
 
-	$this->validateQuantity($quantity);
+        $this->validateQuantity($quantity);
 
-	$this->validateStock($product, $quantity);
+        $this->validateStock($product, $quantity);
 
         $unitCost ??= (float) (
             $product->average_cost
@@ -115,6 +115,7 @@ class StockService
 
         );
     }
+
     /**
      * Reverse stock received from a purchase.
      */
@@ -242,6 +243,7 @@ class StockService
 
         ]);
     }
+
     /**
      * Normalize decimal values.
      */
@@ -286,7 +288,7 @@ class StockService
 
         if (
             property_exists($product, 'last_cost')
-            && !empty($product->last_cost)
+            && ! empty($product->last_cost)
         ) {
             return $this->normalize(
                 $product->last_cost
@@ -334,28 +336,29 @@ class StockService
      * Validate available inventory.
      */
     protected function validateStock(
-    Product $product,
-    float $quantity
-): void {
+        Product $product,
+        float $quantity
+    ): void {
 
-    // Always validate against the latest database state.
-    $product = Product::query()->findOrFail($product->id);
+        // Always validate against the latest database state.
+        $product = Product::query()->findOrFail($product->id);
 
-    if (
-        $this->normalize($product->stock)
-        < $this->normalize($quantity)
-    ) {
+        if (
+            $this->normalize($product->stock)
+            < $this->normalize($quantity)
+        ) {
 
-        throw ValidationException::withMessages([
-            'stock' => sprintf(
-                '%s has only %.2f remaining.',
-                $product->product_name,
-                $product->stock
-            ),
-        ]);
+            throw ValidationException::withMessages([
+                'stock' => sprintf(
+                    '%s has only %.2f remaining.',
+                    $product->product_name,
+                    $product->stock
+                ),
+            ]);
 
+        }
     }
-}
+
     /**
      * Audit hook.
      *
@@ -364,6 +367,8 @@ class StockService
      * - Audit Trail
      * - Event Dispatching
      * - Notifications
+     *
+     * @param  array<string, mixed>  $context
      */
     protected function audit(
         string $action,
@@ -377,6 +382,8 @@ class StockService
      * Event hook.
      *
      * Reserved for future domain events.
+     *
+     * @param  array<string, mixed>  $payload
      */
     protected function dispatchInventoryEvent(
         string $event,

@@ -10,8 +10,7 @@ class InventoryService
     public function __construct(
         protected StockService $stockService,
         protected CostService $costService
-    ) {
-    }
+    ) {}
 
     /**
      * Receive inventory from a completed purchase.

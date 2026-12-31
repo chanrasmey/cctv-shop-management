@@ -4,13 +4,14 @@ namespace App\Exports;
 
 use App\Models\Product;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProductExport
 {
-    public function download()
+    public function download(): StreamedResponse
     {
         $products = Product::with([
             'category',
@@ -19,7 +20,7 @@ class ProductExport
             'unit',
         ])->orderBy('product_name')->get();
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
 
         $sheet = $spreadsheet->getActiveSheet();
 
@@ -64,13 +65,11 @@ class ProductExport
 
         ];
 
-        $column = 'A';
+        foreach ($headers as $index => $header) {
 
-        foreach ($headers as $header) {
+            $column = chr(65 + $index);
 
-            $sheet->setCellValue($column . '3', $header);
-
-            $column++;
+            $sheet->setCellValue($column.'3', $header);
 
         }
 
@@ -95,18 +94,18 @@ class ProductExport
 
         foreach ($products as $product) {
 
-            $sheet->setCellValue('A' . $row, $product->sku);
-            $sheet->setCellValue('B' . $row, $product->barcode);
-            $sheet->setCellValue('C' . $row, $product->product_name);
-            $sheet->setCellValue('D' . $row, $product->category->name);
-            $sheet->setCellValue('E' . $row, $product->brand->name);
-            $sheet->setCellValue('F' . $row, $product->supplier->company_name);
-            $sheet->setCellValue('G' . $row, $product->unit->name);
-            $sheet->setCellValue('H' . $row, $product->buy_price);
-            $sheet->setCellValue('I' . $row, $product->sell_price);
-            $sheet->setCellValue('J' . $row, $product->stock);
-            $sheet->setCellValue('K' . $row, $product->minimum_stock);
-            $sheet->setCellValue('L' . $row, $product->status ? 'Active' : 'Inactive');
+            $sheet->setCellValue('A'.$row, $product->sku);
+            $sheet->setCellValue('B'.$row, $product->barcode);
+            $sheet->setCellValue('C'.$row, $product->product_name);
+            $sheet->setCellValue('D'.$row, $product->category->name ?? '');
+            $sheet->setCellValue('E'.$row, $product->brand->name ?? '');
+            $sheet->setCellValue('F'.$row, $product->supplier->company_name ?? '');
+            $sheet->setCellValue('G'.$row, $product->unit->name ?? '');
+            $sheet->setCellValue('H'.$row, $product->buy_price);
+            $sheet->setCellValue('I'.$row, $product->sell_price);
+            $sheet->setCellValue('J'.$row, $product->stock);
+            $sheet->setCellValue('K'.$row, $product->minimum_stock);
+            $sheet->setCellValue('L'.$row, $product->status ? 'Active' : 'Inactive');
 
             $row++;
 
@@ -128,7 +127,7 @@ class ProductExport
         |--------------------------------------------------------------------------
         */
 
-        $sheet->getStyle('A3:L' . ($row - 1))
+        $sheet->getStyle('A3:L'.($row - 1))
             ->getBorders()
             ->getAllBorders()
             ->setBorderStyle(Border::BORDER_THIN);
@@ -154,7 +153,7 @@ class ProductExport
 
         $writer = new Xlsx($spreadsheet);
 
-        $filename = 'Products_' . now()->format('Ymd_His') . '.xlsx';
+        $filename = 'Products_'.now()->format('Ymd_His').'.xlsx';
 
         return response()->streamDownload(
 
@@ -167,8 +166,7 @@ class ProductExport
             $filename,
 
             [
-                'Content-Type' =>
-                    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             ]
 
         );

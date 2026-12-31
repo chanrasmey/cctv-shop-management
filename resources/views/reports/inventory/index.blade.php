@@ -84,7 +84,7 @@
                                 value="{{ $category->id }}"
                                 @selected(($filters['category_id'] ?? '') == $category->id)>
 
-                                {{ $category->category_name }}
+                                {{ $category->name }}
 
                             </option>
 
@@ -112,7 +112,7 @@
                                 value="{{ $brand->id }}"
                                 @selected(($filters['brand_id'] ?? '') == $brand->id)>
 
-                                {{ $brand->brand_name }}
+                                {{ $brand->name }}
 
                             </option>
 
@@ -398,11 +398,11 @@
 
                     <td>{{ $product->product_name }}</td>
 
-                    <td>{{ $product->category->category_name ?? '-' }}</td>
+                    <td>{{ $product->category->name ?? '-' }}</td>
 
-                    <td>{{ $product->brand->brand_name ?? '-' }}</td>
+                    <td>{{ $product->brand->name ?? '-' }}</td>
 
-                    <td>{{ $product->unit->unit_name ?? '-' }}</td>
+                    <td>{{ $product->unit->name ?? '-' }}</td>
 
                     <td class="text-center">
 

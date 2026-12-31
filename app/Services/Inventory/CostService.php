@@ -43,6 +43,10 @@ class CostService
 
         } else {
 
+            if ($currentAverageCost <= 0 && (float) $product->buy_price > 0) {
+                $currentAverageCost = (float) $product->buy_price;
+            }
+
             $averageCost = (
                 ($currentStock * $currentAverageCost)
                 +
@@ -53,9 +57,9 @@ class CostService
 
         $product->update([
 
-            'buy_price'     => round($unitCost, 2),
+            'buy_price' => round($unitCost, 2),
 
-            'average_cost'  => round($averageCost, 2),
+            'average_cost' => round($averageCost, 2),
 
         ]);
     }

@@ -10,7 +10,6 @@ use App\Models\Supplier;
 use App\Models\Unit;
 use App\Models\User;
 use App\Services\Purchases\PurchaseService;
-use InvalidArgumentException;
 
 function createPurchasableProduct(array $attributes = []): Product
 {
@@ -170,8 +169,6 @@ test('completed purchases cannot be updated', function () {
     );
 })->throws(InvalidArgumentException::class, 'Only Draft or Pending purchases can be updated.');
 
-
-
 test('draft purchases can be cancelled without changing stock', function () {
     $this->actingAs(User::factory()->create());
 
@@ -238,7 +235,6 @@ test('cancelled purchases cannot be cancelled again', function () {
     InvalidArgumentException::class,
     'is already cancelled.'
 );
-
 
 test('draft purchases can be deleted', function () {
     $this->actingAs(User::factory()->create());

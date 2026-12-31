@@ -147,13 +147,13 @@ td{
 
 <h2>
 
-{{ settings('company_name') }}
+{{ $company?->company_name }}
 
 </h2>
 
 <div>
 
-{{ settings('company_address') }}
+{{ $company?->address }}
 
 </div>
 
@@ -161,7 +161,7 @@ td{
 
 Tel:
 
-{{ settings('company_phone') }}
+{{ $company?->phone }}
 
 </div>
 
@@ -169,7 +169,7 @@ Tel:
 
 Email:
 
-{{ settings('company_email') }}
+{{ $company?->email }}
 
 </div>
 

@@ -61,8 +61,8 @@
 
 <div class="header">
 
-    @if(!empty($company?->logo) && file_exists(public_path('storage/'.$company->logo)))
-        <img src="{{ public_path('storage/'.$company->logo) }}"
+    @if(!empty($company?->logo_url))
+        <img src="{{ $company->logo_url }}"
              style="height:70px;">
     @endif
 

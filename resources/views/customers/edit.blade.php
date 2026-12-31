@@ -78,6 +78,18 @@ value="{{ old('email',$customer->email) }}">
 
 <div class="form-group">
 
+<label>Tax Number</label>
+
+<input
+type="text"
+name="tax_number"
+class="form-control"
+value="{{ old('tax_number',$customer->tax_number) }}">
+
+</div>
+
+<div class="form-group">
+
 <label>Opening Balance</label>
 
 <input

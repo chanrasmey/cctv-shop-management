@@ -2,6 +2,8 @@
 
 namespace App\Exports;
 
+use App\Models\Purchase;
+use Illuminate\Support\Enumerable;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
@@ -10,9 +12,13 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class PurchaseReportExport
 {
-    public function export($purchases, array $filters = [])
+    /**
+     * @param  Enumerable<int, Purchase>  $purchases
+     * @param  array<string, mixed>  $filters
+     */
+    public function export(Enumerable $purchases, array $filters = []): Xlsx
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
 
         $row = 1;
@@ -69,7 +75,7 @@ class PurchaseReportExport
         foreach ($headers as $index => $header) {
             $column = chr(65 + $index);
 
-            $sheet->setCellValue($column . $row, $header);
+            $sheet->setCellValue($column.$row, $header);
         }
 
         $sheet->getStyle("A{$row}:H{$row}")

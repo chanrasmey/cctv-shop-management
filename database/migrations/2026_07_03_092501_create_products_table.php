@@ -12,40 +12,40 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('products', function (Blueprint $table) {
-        $table->id();
+            $table->id();
 
-        $table->foreignId('category_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('category_id')->constrained()->cascadeOnDelete();
 
-        $table->foreignId('brand_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('brand_id')->constrained()->cascadeOnDelete();
 
-        $table->foreignId('unit_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('unit_id')->constrained()->cascadeOnDelete();
 
-        $table->foreignId('supplier_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('supplier_id')->constrained()->cascadeOnDelete();
 
-        $table->string('sku')->unique();
+            $table->string('sku')->unique();
 
-        $table->string('barcode')->nullable();
+            $table->string('barcode')->nullable();
 
-        $table->string('serial_number')->nullable();
+            $table->string('serial_number')->nullable();
 
-        $table->string('product_name');
+            $table->string('product_name');
 
-        $table->text('description')->nullable();
+            $table->text('description')->nullable();
 
-        $table->decimal('buy_price',12,2)->default(0);
+            $table->decimal('buy_price', 12, 2)->default(0);
 
-        $table->decimal('sell_price',12,2)->default(0);
+            $table->decimal('sell_price', 12, 2)->default(0);
 
-        $table->integer('minimum_stock')->default(0);
+            $table->integer('minimum_stock')->default(0);
 
-        $table->integer('stock')->default(0);
+            $table->integer('stock')->default(0);
 
-        $table->string('image')->nullable();
+            $table->string('image')->nullable();
 
-        $table->boolean('status')->default(true);
+            $table->boolean('status')->default(true);
 
-        $table->timestamps();
-    });
+            $table->timestamps();
+        });
     }
 
     /**

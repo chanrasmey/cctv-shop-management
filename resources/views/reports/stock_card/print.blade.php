@@ -175,19 +175,15 @@
     @forelse($movements as $movement)
 
     @php
-        $inQty = $movement->movement_type === 'IN'
-            ? $movement->quantity
-            : 0;
+        $inQty = (float) $movement->qty_in;
 
-        $outQty = $movement->movement_type === 'OUT'
-            ? $movement->quantity
-            : 0;
+        $outQty = (float) $movement->qty_out;
     @endphp
 
     <tr>
 
         <td class="text-center">
-            {{ optional($movement->movement_date)->format('Y-m-d') }}
+            {{ optional($movement->created_at)->format('Y-m-d') }}
         </td>
 
         <td>

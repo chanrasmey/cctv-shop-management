@@ -13,10 +13,12 @@ class Customer extends Model
         'phone',
         'email',
         'address',
+        'tax_number',
         'opening_balance',
         'status',
     ];
 
+    /** @return HasMany<Sale, $this> */
     public function sales(): HasMany
     {
         return $this->hasMany(Sale::class);

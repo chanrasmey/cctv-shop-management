@@ -12,15 +12,15 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('units', function (Blueprint $table) {
-        $table->id();
+            $table->id();
 
-        $table->string('name');
-        $table->string('short_name');
+            $table->string('name');
+            $table->string('short_name');
 
-        $table->boolean('status')->default(true);
+            $table->boolean('status')->default(true);
 
-        $table->timestamps();
-    });
+            $table->timestamps();
+        });
     }
 
     /**

@@ -11,9 +11,8 @@
 
     $companyName = $company?->company_name ?: config('app.name', 'CCTV Shop Management');
 
-    $logo = $company?->logo
-        ? asset('storage/' . ltrim($company->logo, '/'))
-        : asset(config('adminlte.logo_img', 'vendor/adminlte/dist/img/AdminLTELogo.png'));
+    $logo = $company?->logo_url
+        ?: asset(config('adminlte.logo_img', 'vendor/adminlte/dist/img/AdminLTELogo.png'));
 
     $logoAlt = $companyName;
 @endphp

@@ -40,12 +40,21 @@
 
                 </button>
 
+                <a href="{{ route('purchases.create') }}"
+                   class="btn btn-success btn-sm mr-2">
+
+                    <i class="fas fa-shopping-cart"></i>
+
+                    Add via Purchase
+
+                </a>
+
                 <a href="{{ route('products.create') }}"
                    class="btn btn-primary btn-sm">
 
                     <i class="fas fa-plus"></i>
 
-                    Add Product
+                    Manual / Opening Product
 
                 </a>
 
@@ -89,7 +98,7 @@
 
                         @if($product->image)
 
-                            <img src="{{ asset('storage/'.$product->image) }}"
+                            <img src="{{ $product->image_url }}"
                                  width="60"
                                  height="60"
                                  class="img-thumbnail">

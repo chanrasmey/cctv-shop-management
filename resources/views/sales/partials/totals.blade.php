@@ -21,13 +21,13 @@
             <input type="text"
                    class="form-control text-right"
                    id="subtotal_display"
-                   value="0.00"
+                   value="{{ number_format(old('subtotal', $sale->subtotal ?? 0), 2, '.', '') }}"
                    readonly>
 
             <input type="hidden"
                    name="subtotal"
                    id="subtotal"
-                   value="0">
+                   value="{{ old('subtotal', $sale->subtotal ?? 0) }}">
 
         </div>
 
@@ -39,7 +39,7 @@
                    class="form-control text-right"
                    name="discount_percent"
                    id="discount_percent"
-                   value="0"
+                   value="{{ old('discount_percent', $sale->discount_percent ?? 0) }}"
                    min="0"
                    max="100"
                    step="0.01">
@@ -54,9 +54,14 @@
                    class="form-control text-right"
                    name="discount_amount"
                    id="discount_amount"
-                   value="0"
+                   value="{{ old('discount_amount', $sale->discount_amount ?? 0) }}"
                    min="0"
-                   step="0.01">
+                   step="0.01"
+                   readonly>
+
+            <small class="form-text text-muted">
+                Calculated automatically from Discount (%).
+            </small>
 
         </div>
 
@@ -68,7 +73,7 @@
                    class="form-control text-right"
                    name="tax_percent"
                    id="tax_percent"
-                   value="0"
+                   value="{{ old('tax_percent', $sale->tax_percent ?? 0) }}"
                    min="0"
                    max="100"
                    step="0.01">
@@ -83,9 +88,14 @@
                    class="form-control text-right"
                    name="tax_amount"
                    id="tax_amount"
-                   value="0"
+                   value="{{ old('tax_amount', $sale->tax_amount ?? 0) }}"
                    min="0"
-                   step="0.01">
+                   step="0.01"
+                   readonly>
+
+            <small class="form-text text-muted">
+                Calculated automatically from Tax (%).
+            </small>
 
         </div>
 
@@ -102,13 +112,13 @@
             <input type="text"
                    class="form-control form-control-lg text-right font-weight-bold bg-warning"
                    id="grand_total_display"
-                   value="0.00"
+                   value="{{ number_format(old('grand_total', $sale->grand_total ?? 0), 2, '.', '') }}"
                    readonly>
 
             <input type="hidden"
                    name="grand_total"
                    id="grand_total"
-                   value="0">
+                   value="{{ old('grand_total', $sale->grand_total ?? 0) }}">
 
         </div>
 

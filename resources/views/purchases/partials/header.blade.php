@@ -19,7 +19,7 @@
 
     $status = old(
         'status',
-        $isEdit ? $purchase->status : 'Draft'
+        $isEdit ? $purchase->status : 'Completed'
     );
 
     $invoiceNo = old(

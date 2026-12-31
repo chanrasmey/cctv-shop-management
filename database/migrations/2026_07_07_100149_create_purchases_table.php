@@ -69,7 +69,7 @@ return new class extends Migration
                 'Draft',
                 'Pending',
                 'Completed',
-                'Cancelled'
+                'Cancelled',
             ])->default('Draft');
 
             $table->text('remark')->nullable();

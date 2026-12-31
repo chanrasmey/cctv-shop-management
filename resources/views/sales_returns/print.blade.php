@@ -2,267 +2,317 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <title>Sales Return Report</title>
 
-    <style>
+<meta charset="UTF-8">
 
-        body{
-            font-family:DejaVu Sans,Arial,sans-serif;
-            font-size:12px;
-            color:#000;
-        }
+<title>
+Sales Return {{ $salesReturn->return_no }}
+</title>
 
-        table{
-            width:100%;
-            border-collapse:collapse;
-        }
+<style>
 
-        th,td{
-            border:1px solid #000;
-            padding:6px;
-        }
+body{
+    font-family: DejaVu Sans, sans-serif;
+    font-size:12px;
+    color:#222;
+}
 
-        th{
-            background:#f2f2f2;
-        }
+.container{
+    width:100%;
+}
 
-        .text-right{
-            text-align:right;
-        }
+.header{
+    border-bottom:2px solid #000;
+    padding-bottom:10px;
+    margin-bottom:20px;
+}
 
-        .text-center{
-            text-align:center;
-        }
+.company{
+    float:left;
+    width:60%;
+}
 
-        .no-border td{
-            border:none;
-            padding:2px;
-        }
+.document{
+    float:right;
+    width:40%;
+    text-align:right;
+}
 
-        h2,h3{
-            margin:0;
-        }
+.clear{
+    clear:both;
+}
 
-        .mt-20{
-            margin-top:20px;
-        }
+table{
+    width:100%;
+    border-collapse:collapse;
+}
 
-        @media print{
-            .no-print{
-                display:none;
-            }
-        }
+th{
+    background:#f2f2f2;
+}
 
-    </style>
+th,
+td{
+    border:1px solid #444;
+    padding:6px;
+}
+
+.text-end{
+    text-align:right;
+}
+
+.text-center{
+    text-align:center;
+}
+
+.info-table td{
+    border:none;
+    padding:3px;
+}
+
+.summary{
+    margin-top:20px;
+    width:35%;
+    float:right;
+}
+
+.signature{
+    margin-top:80px;
+    width:100%;
+}
+
+.signature td{
+    border:none;
+    text-align:center;
+}
+
+</style>
 
 </head>
 
 <body>
 
-<table class="no-border">
+<div class="container">
 
-<tr>
+<div class="header">
 
-<td width="70%">
+<div class="company">
 
-<h2>{{ $company->company_name ?? config('app.name') }}</h2>
+<h2>
+{{ $company?->company_name }}
+</h2>
 
-<div>{{ $company->address ?? '' }}</div>
+<div>
+{{ $company?->address }}
+</div>
 
-<div>{{ $company->phone ?? '' }}</div>
+<div>
+Tel:
+{{ $company?->phone }}
+</div>
 
-<div>{{ $company->email ?? '' }}</div>
-
-</td>
-
-<td class="text-right">
-
-<h2>SALES RETURN REPORT</h2>
-
-<strong>{{ now()->format('d-M-Y H:i') }}</strong>
-
-</td>
-
-</tr>
-
-</table>
-
-<div class="mt-20">
-
-<table class="no-border">
-
-<tr>
-
-<td>
-
-<strong>Date From :</strong>
-
-{{ $filters['date_from'] ?? 'All' }}
-
-</td>
-
-<td>
-
-<strong>Date To :</strong>
-
-{{ $filters['date_to'] ?? 'All' }}
-
-</td>
-
-<td>
-
-<strong>Status :</strong>
-
-{{ $filters['status'] ?? 'All' }}
-
-</td>
-
-</tr>
-
-</table>
+<div>
+Email:
+{{ $company?->email }}
+</div>
 
 </div>
 
-<div class="mt-20">
+<div class="document">
 
-<table>
+<h2>
+SALES RETURN
+</h2>
 
-<thead>
-
-<tr>
-
-<th width="10%">Date</th>
-
-<th width="18%">Return No</th>
-
-<th width="18%">Invoice</th>
-
-<th>Customer</th>
-
-<th width="8%">Items</th>
-
-<th width="15%">Amount</th>
-
-<th width="11%">Status</th>
-
-</tr>
-
-</thead>
-
-<tbody>
-
-@php
-
-$totalReturn=0;
-$totalQty=0;
-
-@endphp
-
-@foreach($returns as $return)
-
-@php
-
-$totalReturn += $return->grand_total;
-$totalQty += $return->details->sum('qty');
-
-@endphp
-
-<tr>
-
-<td>{{ $return->return_date->format('Y-m-d') }}</td>
-
-<td>{{ $return->return_no }}</td>
-
-<td>{{ optional($return->sale)->invoice_no }}</td>
-
-<td>{{ optional($return->customer)->name }}</td>
-
-<td class="text-center">{{ $return->details->sum('qty') }}</td>
-
-<td class="text-right">{{ number_format($return->grand_total,2) }}</td>
-
-<td class="text-center">{{ $return->status }}</td>
-
-</tr>
-
-@endforeach
-
-</tbody>
-
-<tfoot>
-
-<tr>
-
-<th colspan="4" class="text-right">
-
-TOTAL
-
-</th>
-
-<th class="text-center">
-
-{{ number_format($totalQty) }}
-
-</th>
-
-<th class="text-right">
-
-{{ number_format($totalReturn,2) }}
-
-</th>
-
-<th></th>
-
-</tr>
-
-</tfoot>
-
-</table>
+<strong>
+{{ $salesReturn->return_no }}
+</strong>
 
 </div>
 
-<div class="mt-20">
+<div class="clear"></div>
 
-<table class="no-border">
+</div>
+
+<table class="info-table">
 
 <tr>
 
-<td width="70%"></td>
+<td width="20%">
+Return Date
+</td>
+
+<td width="30%">
+{{ $salesReturn->return_date->format('d-m-Y') }}
+</td>
+
+<td width="20%">
+Invoice No
+</td>
 
 <td>
-
-<table>
-
-<tr>
-
-<th>Total Return</th>
-
-<td class="text-right">
-
-{{ number_format($totalReturn,2) }}
-
+{{ optional($salesReturn->sale)->invoice_no }}
 </td>
 
 </tr>
 
 <tr>
 
-<th>Returned Qty</th>
+<td>
+Customer
+</td>
 
-<td class="text-right">
+<td>
+{{ optional($salesReturn->customer)->name ?? 'Walk-in Customer' }}
+</td>
 
-{{ number_format($totalQty) }}
+<td>
+Status
+</td>
 
+<td>
+{{ $salesReturn->status }}
 </td>
 
 </tr>
 
 </table>
 
-</td>
+<br>
+<table>
 
-</tr>
+    <thead>
+
+        <tr>
+
+            <th width="50">
+                #
+            </th>
+
+            <th>
+                SKU
+            </th>
+
+            <th>
+                Product
+            </th>
+
+            <th width="90">
+                Qty
+            </th>
+
+            <th width="120">
+                Unit Price
+            </th>
+
+            <th width="140">
+                Subtotal
+            </th>
+
+        </tr>
+
+    </thead>
+
+    <tbody>
+
+    @foreach($salesReturn->details as $detail)
+
+        <tr>
+
+            <td class="text-center">
+                {{ $loop->iteration }}
+            </td>
+
+            <td>
+                {{ $detail->product?->sku }}
+            </td>
+
+            <td>
+                {{ $detail->product?->product_name }}
+            </td>
+
+            <td class="text-end">
+                {{ number_format($detail->qty,2) }}
+            </td>
+
+            <td class="text-end">
+                {{ number_format($detail->unit_price,2) }}
+            </td>
+
+            <td class="text-end">
+                {{ number_format($detail->subtotal,2) }}
+            </td>
+
+        </tr>
+
+    @endforeach
+
+    </tbody>
+
+</table>
+<div class="summary">
+
+    <table>
+
+        <tr>
+
+            <th width="50%">
+                Return Total
+            </th>
+
+            <td class="text-end">
+                {{ number_format($salesReturn->subtotal, 2) }}
+            </td>
+
+        </tr>
+
+    </table>
+
+</div>
+
+<div class="clear"></div>
+
+@if(!empty($salesReturn->remark))
+
+<br><br>
+
+<strong>
+Remark
+</strong>
+
+<p>
+    {{ $salesReturn->remark }}
+</p>
+
+@endif
+
+<br><br><br>
+
+<table class="signature">
+
+    <tr>
+
+        <td width="33%">
+            ______________________
+            <br><br>
+            Prepared By
+            <br>
+            {{ optional($salesReturn->creator)->name ?? '' }}
+        </td>
+
+        <td width="33%">
+            ______________________
+            <br><br>
+            Checked By
+        </td>
+
+        <td width="33%">
+            ______________________
+            <br><br>
+            Approved By
+        </td>
+
+    </tr>
 
 </table>
 
@@ -270,7 +320,9 @@ TOTAL
 
 <script>
 
-window.print();
+window.onload = function () {
+    window.print();
+};
 
 </script>
 

@@ -13,6 +13,8 @@ class CalculationService
 
     /**
      * Calculate a single purchase/sales line.
+     *
+     * @return array<string, float>
      */
     public function calculateLine(
         float $qty,
@@ -74,6 +76,9 @@ class CalculationService
 
     /**
      * Calculate invoice totals.
+     *
+     * @param  array<int, array<string, mixed>>  $items
+     * @return array<string, float>
      */
     public function calculateInvoice(
         array $items,

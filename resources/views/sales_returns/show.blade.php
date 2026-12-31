@@ -165,7 +165,7 @@
 
                                 <td>
 
-                                    {{ $salesReturn->customer?->customer_name }}
+                                    {{ $salesReturn->customer?->name }}
 
                                 </td>
 

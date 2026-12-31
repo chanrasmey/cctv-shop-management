@@ -2,6 +2,7 @@
 
 namespace App\Exports;
 
+use App\Models\Product;
 use App\Services\Reports\StockValuationReportService;
 use Illuminate\Support\Enumerable;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -9,9 +10,12 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class StockValuationReportExport
 {
+    /**
+     * @param  Enumerable<int, Product>  $items
+     */
     public function export(Enumerable $items): Xlsx
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $sheet = $spreadsheet->getActiveSheet();
 
         $headers = [
@@ -31,8 +35,8 @@ class StockValuationReportExport
             $sheet->fromArray([
                 $item->sku,
                 $item->product_name,
-                $item->category?->name ?? '',
-                $item->brand?->name ?? '',
+                $item->category->name ?? '',
+                $item->brand->name ?? '',
                 $item->stock,
                 $item->average_cost,
                 $costValue,

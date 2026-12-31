@@ -414,11 +414,11 @@
                     </td>
 
                     <td class="text-right">
-                        {{ number_format($return->grand_total,2) }}
+                        {{ number_format($return->subtotal,2) }}
                     </td>
 
                     <td class="text-right">
-                        {{ number_format($return->refund_amount,2) }}
+                        {{ number_format($return->subtotal,2) }}
                     </td>
 
                     <td class="text-center">

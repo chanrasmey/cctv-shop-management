@@ -20,9 +20,9 @@
 
                         <div class="d-flex align-items-center">
 
-                            @if(!empty($company?->logo))
+                            @if(!empty($company?->logo_url))
 
-                                <img src="{{ asset('storage/'.$company->logo) }}"
+                                <img src="{{ $company->logo_url }}"
                                      alt="{{ $company->company_name }}"
                                      class="img-circle elevation-2 mr-3"
                                      style="width:70px;height:70px;object-fit:cover;">
@@ -156,64 +156,64 @@
     {{-- Financial Summary --}}
     <div class="row mt-3">
         {{-- Operational Statistics --}}
-    <div class="row mb-4">
+    <div class="row g-3 mb-4">
 
-        <div class="col-lg-2 col-md-4 col-6">
-            <div class="small-box bg-info">
-                <div class="inner">
-                    <h3>{{ $products }}</h3>
-                    <p>Products</p>
-                </div>
-                <div class="icon">
+        <div class="col-6 col-md-4 col-lg">
+            <div class="stat-tile stat-tile-info">
+                <div class="stat-tile-icon">
                     <i class="fas fa-box"></i>
                 </div>
+                <div class="stat-tile-body">
+                    <h3 class="stat-tile-number">{{ $products }}</h3>
+                    <p class="stat-tile-label">Products</p>
+                </div>
             </div>
         </div>
 
-        <div class="col-lg-2 col-md-4 col-6">
-            <div class="small-box bg-success">
-                <div class="inner">
-                    <h3>{{ $categories }}</h3>
-                    <p>Categories</p>
-                </div>
-                <div class="icon">
+        <div class="col-6 col-md-4 col-lg">
+            <div class="stat-tile stat-tile-success">
+                <div class="stat-tile-icon">
                     <i class="fas fa-tags"></i>
                 </div>
+                <div class="stat-tile-body">
+                    <h3 class="stat-tile-number">{{ $categories }}</h3>
+                    <p class="stat-tile-label">Categories</p>
+                </div>
             </div>
         </div>
 
-        <div class="col-lg-2 col-md-4 col-6">
-            <div class="small-box bg-warning">
-                <div class="inner">
-                    <h3>{{ $brands }}</h3>
-                    <p>Brands</p>
-                </div>
-                <div class="icon">
+        <div class="col-6 col-md-4 col-lg">
+            <div class="stat-tile stat-tile-warning">
+                <div class="stat-tile-icon">
                     <i class="fas fa-copyright"></i>
                 </div>
+                <div class="stat-tile-body">
+                    <h3 class="stat-tile-number">{{ $brands }}</h3>
+                    <p class="stat-tile-label">Brands</p>
+                </div>
             </div>
         </div>
 
-        <div class="col-lg-3 col-md-6 col-6">
-            <div class="small-box bg-primary">
-                <div class="inner">
-                    <h3>{{ $customers }}</h3>
-                    <p>Customers</p>
-                </div>
-                <div class="icon">
+        <div class="col-6 col-md-4 col-lg">
+            <div class="stat-tile stat-tile-primary">
+                <div class="stat-tile-icon">
                     <i class="fas fa-users"></i>
                 </div>
+                <div class="stat-tile-body">
+                    <h3 class="stat-tile-number">{{ $customers }}</h3>
+                    <p class="stat-tile-label">Customers</p>
+                </div>
             </div>
         </div>
 
-        <div class="col-lg-3 col-md-6 col-6">
-            <div class="small-box bg-danger">
-                <div class="inner">
-                    <h3>{{ $suppliers }}</h3>
-                    <p>Suppliers</p>
-                </div>
-                <div class="icon">
+        <div class="col-6 col-md-4 col-lg">
+            <div class="stat-tile stat-tile-danger">
+                <div class="stat-tile-icon">
                     <i class="fas fa-truck"></i>
+                </div>
+                <div class="stat-tile-body">
+                    <h3 class="stat-tile-number">{{ $suppliers }}</h3>
+                    <p class="stat-tile-label">Suppliers</p>
                 </div>
             </div>
         </div>
@@ -573,3 +573,89 @@
 </div>
 
 @endsection
+
+@push('css')
+<style>
+
+.stat-tile {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 1.1rem 1.25rem;
+    border-radius: .6rem;
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,.12);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.stat-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0,0,0,.16);
+}
+
+.stat-tile-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-right: .9rem;
+    border-radius: 50%;
+    background: rgba(255,255,255,.25);
+    font-size: 1.35rem;
+}
+
+.stat-tile-body {
+    min-width: 0;
+}
+
+.stat-tile-number {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.stat-tile-label {
+    margin: 0;
+    font-size: .8rem;
+    font-weight: 500;
+    white-space: normal;
+    word-break: break-word;
+    opacity: .95;
+}
+
+.stat-tile-info { background: linear-gradient(135deg, #17a2b8, #117a8b); }
+.stat-tile-success { background: linear-gradient(135deg, #28a745, #1e7e34); }
+.stat-tile-primary { background: linear-gradient(135deg, #007bff, #0056b3); }
+.stat-tile-danger { background: linear-gradient(135deg, #dc3545, #b21f2d); }
+
+.stat-tile-warning {
+    background: linear-gradient(135deg, #ffc107, #d39e00);
+    color: #212529;
+}
+
+.stat-tile-warning .stat-tile-icon {
+    background: rgba(33,37,41,.12);
+    color: #212529;
+}
+
+@media (max-width: 767.98px) {
+    .stat-tile {
+        padding: .85rem 1rem;
+    }
+
+    .stat-tile-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.1rem;
+    }
+
+    .stat-tile-number {
+        font-size: 1.3rem;
+    }
+}
+
+</style>
+@endpush

@@ -34,7 +34,7 @@ test('purchase return number generation is available to its controller', functio
 });
 
 test('sale details expose their sales return details', function () {
-    expect((new SaleDetail())->salesReturns())->toBeInstanceOf(HasMany::class);
+    expect((new SaleDetail)->salesReturns())->toBeInstanceOf(HasMany::class);
 });
 
 test('stabilized operation and report routes point to existing controller actions', function () {

@@ -19,8 +19,7 @@ class SalesReturnService
 {
     public function __construct(
         protected StockService $stockService
-    ) {
-    }
+    ) {}
 
     /**
      * Generate Sales Return Number.
@@ -36,6 +35,8 @@ class SalesReturnService
 
     /**
      * Store Sales Return.
+     *
+     * @param  array<string, mixed>  $data
      *
      * @throws Throwable
      */
@@ -144,6 +145,8 @@ class SalesReturnService
 
     /**
      * Validate Sales Return.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function validateReturn(
         array $data
@@ -154,22 +157,20 @@ class SalesReturnService
         ) {
 
             throw ValidationException::withMessages([
-                'sale_id' =>
-                    'Please select a Sale.',
+                'sale_id' => 'Please select a Sale.',
             ]);
 
         }
 
         $sale = Sale::with('details')
             ->findOrFail(
-                $data['sale_id']
+                (int) $data['sale_id']
             );
 
         if (! $sale->isCompleted()) {
 
             throw ValidationException::withMessages([
-                'sale_id' =>
-                    'Only completed sales can be returned.',
+                'sale_id' => 'Only completed sales can be returned.',
             ]);
 
         }
@@ -180,8 +181,7 @@ class SalesReturnService
         ) {
 
             throw ValidationException::withMessages([
-                'sale_detail_id' =>
-                    'Please select at least one item.',
+                'sale_detail_id' => 'Please select at least one item.',
             ]);
 
         }
@@ -202,8 +202,7 @@ class SalesReturnService
             if ($qty <= 0) {
 
                 throw ValidationException::withMessages([
-                    "qty.$index" =>
-                        'Return quantity must be greater than zero.',
+                    "qty.$index" => 'Return quantity must be greater than zero.',
                 ]);
 
             }
@@ -221,14 +220,13 @@ class SalesReturnService
                 ->sum('qty');
 
             $remaining = round(
-                $detail->qty - $alreadyReturned,
+                (float) $detail->qty - (float) $alreadyReturned,
                 2
             );
 
             if ($qty > $remaining) {
 
                 throw ValidationException::withMessages([
-
                     "qty.$index" => sprintf(
                         'Maximum return quantity is %.2f.',
                         $remaining
@@ -241,8 +239,11 @@ class SalesReturnService
         }
 
     }
-        /**
+
+    /**
      * Create Sales Return header.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function createHeader(
         array $data
@@ -250,7 +251,7 @@ class SalesReturnService
 
         $sale = Sale::with('customer')
             ->findOrFail(
-                $data['sale_id']
+                (int) $data['sale_id']
             );
 
         return SalesReturn::create([
@@ -304,8 +305,11 @@ class SalesReturnService
         // Reserved for ERP v1.5
 
     }
-        /**
+
+    /**
      * Create Sales Return detail records.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function createDetails(
         SalesReturn $salesReturn,
@@ -461,7 +465,7 @@ class SalesReturnService
 
                 unitCost: (float) $detail->unit_cost,
 
-                movementType: 'Sales Return Rollback',
+                movementType: 'Sales Return',
 
                 remark: 'Rollback Sales Return'
 
@@ -470,7 +474,8 @@ class SalesReturnService
         }
 
     }
-        /**
+
+    /**
      * Convert value to decimal safely.
      */
     protected function toDecimal(

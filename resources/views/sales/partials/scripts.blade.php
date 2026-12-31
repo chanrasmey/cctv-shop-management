@@ -1,7 +1,15 @@
 @push('js')
 <script>
 
-$(function () {
+"use strict";
+
+let itemIndex = 0;
+
+//====================================================
+// Initialize
+//====================================================
+
+$(document).ready(function () {
 
     initializeSelect2();
 
@@ -11,9 +19,9 @@ $(function () {
 
     calculateTotals();
 
-});
+    initializeExistingRows();
 
-let itemIndex = $('#sale-items-body tr').not('#empty-row').length;
+});
 
 //====================================================
 // Select2
@@ -21,19 +29,24 @@ let itemIndex = $('#sale-items-body tr').not('#empty-row').length;
 
 function initializeSelect2()
 {
-    if ($.fn.select2) {
+    if (!$.fn.select2) {
 
-        $('#product_selector').select2({
-            placeholder: 'Search SKU / Barcode / Product',
-            allowClear: true,
-            width: '100%'
-        });
+        console.warn("Select2 is not loaded.");
 
-    } else {
-
-        console.warn('Select2 plugin not loaded.');
+        return;
 
     }
+
+    $('#product_selector').select2({
+
+        placeholder: 'Search SKU / Barcode / Product',
+
+        allowClear: true,
+
+        width: '100%'
+
+    });
+
 }
 
 //====================================================
@@ -42,74 +55,97 @@ function initializeSelect2()
 
 function bindEvents()
 {
-    // Add product
+
+    //--------------------------------------------------
+    // Product Selection
+    //--------------------------------------------------
+
     $('#product_selector').on('change', function () {
 
-        const option = $(this).find(':selected');
+        const option = $(this).find('option:selected');
 
-        if (!option.val()) {
+        if (!option.length || !option.val()) {
+
             return;
+
         }
 
         addProduct(option);
 
-        $(this).val(null).trigger('change');
+        $(this)
+            .val(null)
+            .trigger('change');
+
     });
 
+    //--------------------------------------------------
     // Qty
+    //--------------------------------------------------
+
     $(document).on('input', '.qty', function () {
 
         calculateRow($(this).closest('tr'));
 
     });
 
+    //--------------------------------------------------
     // Price
+    //--------------------------------------------------
+
     $(document).on('input', '.unit-price', function () {
 
         calculateRow($(this).closest('tr'));
 
     });
 
-    // Discount %
+    //--------------------------------------------------
+    // Line Discount
+    //--------------------------------------------------
+
     $(document).on('input', '.discount-percent', function () {
 
         calculateRow($(this).closest('tr'));
 
     });
 
-    // Remove row
+    //--------------------------------------------------
+    // Remove Row
+    //--------------------------------------------------
+
     $(document).on('click', '.btn-remove-item', function () {
 
-        $(this).closest('tr').remove();
+        $(this)
+            .closest('tr')
+            .remove();
 
         renumberRows();
 
-        calculateTotals();
-
         toggleEmptyRow();
 
-    });
-
-    // Header Discount
-    $('#discount_percent,#discount_amount').on('input', function () {
-
         calculateTotals();
 
     });
 
+    //--------------------------------------------------
+    // Invoice Discount
+    //--------------------------------------------------
+
+    $('#discount_percent,#discount_amount')
+        .on('input', calculateTotals);
+
+    //--------------------------------------------------
     // Tax
-    $('#tax_percent,#tax_amount').on('input', function () {
+    //--------------------------------------------------
 
-        calculateTotals();
+    $('#tax_percent,#tax_amount')
+        .on('input', calculateTotals);
 
-    });
-
+    //--------------------------------------------------
     // Payment
-    $('#paid_amount').on('input', function () {
+    //--------------------------------------------------
 
-        calculatePayment();
-
-    });
+    $('#paid_amount')
+        .on('input', calculatePayment);
 
 }
 
@@ -119,56 +155,65 @@ function bindEvents()
 
 function addProduct(option)
 {
-    let productId = option.data('id');
+    const productId = String(option.data('id'));
 
-    //------------------------------------------------
-    // Prevent duplicate product
-    //------------------------------------------------
+    //--------------------------------------------------
+    // Merge duplicate products
+    //--------------------------------------------------
 
-    let existing = null;
+    let existingRow = null;
 
-    $('#sale-items-body .product-id').each(function(){
+    $('#sale-items-body tr')
+        .not('#empty-row')
+        .each(function () {
 
-        if ($(this).val() == productId) {
+            const currentId = String(
+                $(this).find('.product-id').val()
+            );
 
-            existing = $(this).closest('tr');
+            if (currentId === productId) {
 
-            return false;
-        }
+                existingRow = $(this);
 
-    });
+                return false;
 
-    if(existing){
+            }
 
-        let qty = existing.find('.qty');
+        });
 
-        qty.val(parseFloat(qty.val()) + 1);
+    if (existingRow) {
 
-        calculateRow(existing);
+        const qtyInput = existingRow.find('.qty');
+
+        qtyInput.val(
+            parseInt(qtyInput.val() || 1, 10) + 1
+        );
+
+        calculateRow(existingRow);
 
         return;
     }
 
-    //------------------------------------------------
-    // Hide empty row
-    //------------------------------------------------
+    //--------------------------------------------------
+    // Hide Empty Row
+    //--------------------------------------------------
 
     $('#empty-row').hide();
 
-    //------------------------------------------------
-    // Clone template
-    //------------------------------------------------
+    //--------------------------------------------------
+    // Clone Template
+    //--------------------------------------------------
 
-    let template = document
+    const template = document
         .getElementById('sale-item-template')
         .content
         .cloneNode(true);
 
-    let row = $(template).find('tr');
+    const row = $(template).find('tr');
 
-    //------------------------------------------------
-    // Fill product information
-    //------------------------------------------------
+    //--------------------------------------------------
+    // Product Information
+    //--------------------------------------------------
 
     row.find('.sku')
         .text(option.data('sku'));
@@ -185,6 +230,10 @@ function addProduct(option)
     row.find('.stock')
         .text(option.data('stock'));
 
+    //--------------------------------------------------
+    // Hidden Values
+    //--------------------------------------------------
+
     row.find('.product-id')
         .val(productId);
 
@@ -192,7 +241,10 @@ function addProduct(option)
         .val(1);
 
     row.find('.unit-price')
-        .val(option.data('price'));
+        .val(
+            parseFloat(option.data('price') || 0)
+                .toFixed(2)
+        );
 
     row.find('.discount-percent')
         .val(0);
@@ -200,9 +252,12 @@ function addProduct(option)
     row.find('.discount-amount')
         .val(0);
 
-    //------------------------------------------------
+    row.find('.subtotal')
+        .val("0.00");
+
+    //--------------------------------------------------
     // Append
-    //------------------------------------------------
+    //--------------------------------------------------
 
     $('#sale-items-body').append(row);
 
@@ -210,54 +265,82 @@ function addProduct(option)
 
     updateInputNames();
 
-    calculateRow($('#sale-items-body tr:last'));
+    calculateRow(
+        $('#sale-items-body tr:last')
+    );
 
 }
 
 //====================================================
-// Renumber
+// Renumber Rows
 //====================================================
 
 function renumberRows()
 {
-    $('#sale-items-body tr').not('#empty-row').each(function(index){
+    let number = 1;
 
-        $(this)
-            .find('.row-number')
-            .text(index + 1);
+    $('#sale-items-body tr')
+        .not('#empty-row')
+        .each(function () {
 
-    });
+            $(this)
+                .find('.row-number')
+                .text(number++);
 
-    itemIndex = $('#sale-items-body tr').not('#empty-row').length;
+        });
+
+    itemIndex = number - 1;
 
     updateInputNames();
 
 }
 
 //====================================================
-// Update Laravel Input Names
+// Laravel Input Names
 //====================================================
 
 function updateInputNames()
 {
-    $('#sale-items-body tr').not('#empty-row').each(function(index){
+    $('#sale-items-body tr')
+        .not('#empty-row')
+        .each(function (index) {
 
-        $(this).find('.product-id')
-            .attr('name','items['+index+'][product_id]');
+            $(this)
+                .find('.product-id')
+                .attr(
+                    'name',
+                    `items[${index}][product_id]`
+                );
 
-        $(this).find('.qty')
-            .attr('name','items['+index+'][qty]');
+            $(this)
+                .find('.qty')
+                .attr(
+                    'name',
+                    `items[${index}][qty]`
+                );
 
-        $(this).find('.unit-price')
-            .attr('name','items['+index+'][unit_price]');
+            $(this)
+                .find('.unit-price')
+                .attr(
+                    'name',
+                    `items[${index}][unit_price]`
+                );
 
-        $(this).find('.discount-percent')
-            .attr('name','items['+index+'][discount_percent]');
+            $(this)
+                .find('.discount-percent')
+                .attr(
+                    'name',
+                    `items[${index}][discount_percent]`
+                );
 
-        $(this).find('.discount-amount')
-            .attr('name','items['+index+'][discount_amount]');
+            $(this)
+                .find('.discount-amount')
+                .attr(
+                    'name',
+                    `items[${index}][discount_amount]`
+                );
 
-    });
+        });
 
 }
 
@@ -267,38 +350,66 @@ function updateInputNames()
 
 function toggleEmptyRow()
 {
-    if($('#sale-items-body tr').not('#empty-row').length===0){
+    const hasRows =
+        $('#sale-items-body tr')
+            .not('#empty-row')
+            .length > 0;
 
-        $('#empty-row').show();
+    $('#empty-row')
+        .toggle(!hasRows);
 
-    }else{
-
-        $('#empty-row').hide();
-
-    }
 }
+
 //====================================================
-// Calculate Row
+// Calculate One Row
 //====================================================
 
 function calculateRow(row)
 {
-    let qty = parseFloat(row.find('.qty').val()) || 0;
-    let price = parseFloat(row.find('.unit-price').val()) || 0;
-    let discountPercent = parseFloat(row.find('.discount-percent').val()) || 0;
+    let qty = parseInt(row.find('.qty').val(), 10);
 
-    if (qty < 0) qty = 0;
-    if (price < 0) price = 0;
+    if (isNaN(qty) || qty < 1) {
+        qty = 1;
+    }
 
-    let gross = qty * price;
+    row.find('.qty').val(qty);
 
-    let discountAmount = gross * (discountPercent / 100);
+    let price = parseFloat(row.find('.unit-price').val());
 
-    let subtotal = gross - discountAmount;
+    if (isNaN(price) || price < 0) {
+        price = 0;
+    }
 
-    row.find('.discount-amount').val(discountAmount.toFixed(2));
+    row.find('.unit-price').val(price.toFixed(2));
 
-    row.find('.subtotal').val(subtotal.toFixed(2));
+    let discountPercent = parseFloat(
+        row.find('.discount-percent').val()
+    );
+
+    if (isNaN(discountPercent) || discountPercent < 0) {
+        discountPercent = 0;
+    }
+
+    if (discountPercent > 100) {
+        discountPercent = 100;
+    }
+
+    row.find('.discount-percent')
+        .val(discountPercent.toFixed(2));
+
+    const gross = qty * price;
+
+    const discountAmount =
+        gross * (discountPercent / 100);
+
+    const subtotal =
+        gross - discountAmount;
+
+    row.find('.discount-amount')
+        .val(discountAmount.toFixed(2));
+
+    row.find('.subtotal')
+        .val(subtotal.toFixed(2));
 
     calculateTotals();
 }
@@ -311,93 +422,87 @@ function calculateTotals()
 {
     let subtotal = 0;
 
-    $('#sale-items-body tr').not('#empty-row').each(function () {
+    $('#sale-items-body tr')
+        .not('#empty-row')
+        .each(function () {
 
-        subtotal += parseFloat($(this).find('.subtotal').val()) || 0;
+            subtotal +=
+                parseFloat(
+                    $(this)
+                        .find('.subtotal')
+                        .val()
+                ) || 0;
 
-    });
+        });
 
-    $('#subtotal').val(subtotal.toFixed(2));
+    subtotal = Number(subtotal.toFixed(2));
 
-    $('#subtotal_display').val(subtotal.toFixed(2));
+    $('#subtotal')
+        .val(subtotal.toFixed(2));
 
-    //------------------------------------------------
+    $('#subtotal_display')
+        .val(subtotal.toFixed(2));
+
+    //--------------------------------------------------
     // Invoice Discount
-    //------------------------------------------------
+    //--------------------------------------------------
 
-    let discountPercent = parseFloat($('#discount_percent').val()) || 0;
+    let discountPercent =
+        parseFloat($('#discount_percent').val()) || 0;
 
-    let discountAmount = parseFloat($('#discount_amount').val()) || 0;
-
-    if (document.activeElement.id === 'discount_percent') {
-
-        discountAmount = subtotal * discountPercent / 100;
-
-        $('#discount_amount').val(discountAmount.toFixed(2));
-
+    if (discountPercent < 0) {
+        discountPercent = 0;
     }
 
-    if (document.activeElement.id === 'discount_amount') {
-
-        if (subtotal > 0) {
-
-            discountPercent = (discountAmount / subtotal) * 100;
-
-            $('#discount_percent').val(discountPercent.toFixed(2));
-
-        }
-
+    if (discountPercent > 100) {
+        discountPercent = 100;
     }
 
-    //------------------------------------------------
+    $('#discount_percent')
+        .val(discountPercent.toFixed(2));
+
+    const discountAmount =
+        subtotal * discountPercent / 100;
+
+    $('#discount_amount')
+        .val(discountAmount.toFixed(2));
+
+    //--------------------------------------------------
     // After Discount
-    //------------------------------------------------
+    //--------------------------------------------------
 
-    let afterDiscount = subtotal - discountAmount;
+    const afterDiscount =
+        subtotal - discountAmount;
 
-    if (afterDiscount < 0) {
-
-        afterDiscount = 0;
-
-    }
-
-    //------------------------------------------------
+    //--------------------------------------------------
     // Tax
-    //------------------------------------------------
+    //--------------------------------------------------
 
-    let taxPercent = parseFloat($('#tax_percent').val()) || 0;
+    let taxPercent =
+        parseFloat($('#tax_percent').val()) || 0;
 
-    let taxAmount = parseFloat($('#tax_amount').val()) || 0;
-
-    if (document.activeElement.id === 'tax_percent') {
-
-        taxAmount = afterDiscount * taxPercent / 100;
-
-        $('#tax_amount').val(taxAmount.toFixed(2));
-
+    if (taxPercent < 0) {
+        taxPercent = 0;
     }
 
-    if (document.activeElement.id === 'tax_amount') {
+    const taxAmount =
+        afterDiscount * taxPercent / 100;
 
-        if (afterDiscount > 0) {
+    $('#tax_amount')
+        .val(taxAmount.toFixed(2));
 
-            taxPercent = (taxAmount / afterDiscount) * 100;
-
-            $('#tax_percent').val(taxPercent.toFixed(2));
-
-        }
-
-    }
-
-    //------------------------------------------------
+    //--------------------------------------------------
     // Grand Total
-    //------------------------------------------------
+    //--------------------------------------------------
 
-    let grandTotal = afterDiscount + taxAmount;
+    const grandTotal =
+        afterDiscount + taxAmount;
 
-    $('#grand_total').val(grandTotal.toFixed(2));
+    $('#grand_total')
+        .val(grandTotal.toFixed(2));
 
-    $('#grand_total_display').val(grandTotal.toFixed(2));
+    $('#grand_total_display')
+        .val(grandTotal.toFixed(2));
 
     calculatePayment();
 }
@@ -408,107 +513,83 @@ function calculateTotals()
 
 function calculatePayment()
 {
-    let grandTotal = parseFloat($('#grand_total').val()) || 0;
+    const grandTotal =
+        parseFloat($('#grand_total').val()) || 0;
 
-    let paid = parseFloat($('#paid_amount').val()) || 0;
+    const paid =
+        parseFloat($('#paid_amount').val()) || 0;
 
-    let balance = 0;
+    const balance =
+        Math.max(grandTotal - paid, 0);
 
-    let change = 0;
+    const change =
+        Math.max(paid - grandTotal, 0);
 
-    if (paid >= grandTotal) {
+    $('#balance')
+        .val(balance.toFixed(2));
 
-        change = paid - grandTotal;
+    $('#balance_display')
+        .val(balance.toFixed(2));
 
-    } else {
+    $('#change_amount')
+        .val(change.toFixed(2));
 
-        balance = grandTotal - paid;
-
-    }
-
-    $('#balance').val(balance.toFixed(2));
-
-    $('#balance_display').val(balance.toFixed(2));
-
-    $('#change_amount').val(change.toFixed(2));
-
-    $('#change_display').val(change.toFixed(2));
+    $('#change_display')
+        .val(change.toFixed(2));
 }
 
 //====================================================
 // Validate Before Submit
 //====================================================
 
-$('form').on('submit', function (e) {
+$('#sale-form').on('submit', function (e) {
 
-    let rows = $('#sale-items-body tr').not('#empty-row');
+    const rows = $('#sale-items-body tr').not('#empty-row');
 
     if (rows.length === 0) {
 
         e.preventDefault();
 
-       if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            icon: 'warning',
+            title: 'No Items',
+            text: 'Please add at least one product.'
+        });
 
-    Swal.fire({
-        icon: 'warning',
-        title: 'No Items',
-        text: 'Please add at least one product.'
-    });
-
-} else {
-
-    alert('Please add at least one product.');
-
-}
+        return false;
+    }
 
     let valid = true;
 
     rows.each(function () {
 
-        let qty = parseFloat($(this).find('.qty').val()) || 0;
+        const qty =
+            parseInt($(this).find('.qty').val(), 10) || 0;
 
-        let stock = parseFloat($(this).find('.stock').text()) || 0;
+        const stock =
+            parseFloat($(this).find('.stock').text()) || 0;
 
-        if (qty <= 0) {
+        if (qty < 1) {
 
             valid = false;
 
-            if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Invalid Quantity',
+                text: 'Quantity must be at least 1.'
+            });
 
-    Swal.fire({
-        icon: 'warning',
-        title: 'No Items',
-        text: 'Please add at least one product.'
-    });
-
-} else {
-
-    alert('Please add at least one product.');
-
-}
+            return false;
+        }
 
         if (qty > stock) {
 
             valid = false;
 
-            if (typeof Swal !== 'undefined') {
-
-    if (typeof Swal !== 'undefined') {
-
-    Swal.fire({
-        icon: 'warning',
-        title: 'No Items',
-        text: 'Please add at least one product.'
-    });
-
-} else {
-
-    alert('Please add at least one product.');
-
-}
-
+            Swal.fire({
+                icon: 'warning',
+                title: 'Insufficient Stock',
                 text: 'Requested quantity exceeds available stock.'
-
             });
 
             return false;
@@ -521,21 +602,27 @@ $('form').on('submit', function (e) {
         e.preventDefault();
 
         return false;
+
     }
 
 });
 
 //====================================================
-// Initialize Existing Rows (Edit Mode)
+// Existing Rows (Edit)
 //====================================================
 
-$('#sale-items-body tr').not('#empty-row').each(function () {
+function initializeExistingRows()
+{
+    $('#sale-items-body tr')
+        .not('#empty-row')
+        .each(function () {
 
-    calculateRow($(this));
+            calculateRow($(this));
 
-});
+        });
 
-toggleEmptyRow();
+    toggleEmptyRow();
+}
 
 </script>
 @endpush

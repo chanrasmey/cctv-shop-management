@@ -2,13 +2,33 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property int $sale_id
+ * @property int $product_id
+ * @property string $qty
+ * @property string $unit_price
+ * @property string $unit_cost
+ * @property string $discount_percent
+ * @property string $discount_amount
+ * @property string $subtotal
+ * @property string $profit
+ * @property string|null $remark
+ * @property float $returned_qty
+ * @property float $remaining_qty
+ * @property-read Sale $sale
+ * @property-read Product|null $product
+ */
 class SaleDetail extends Model
 {
+    /** @use HasFactory<Factory<self>> */
     use HasFactory;
 
     protected $fillable = [
@@ -58,16 +78,19 @@ class SaleDetail extends Model
     |--------------------------------------------------------------------------
     */
 
+    /** @return BelongsTo<Sale, $this> */
     public function sale(): BelongsTo
     {
         return $this->belongsTo(Sale::class);
     }
 
+    /** @return BelongsTo<Product, $this> */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
 
+    /** @return HasMany<SalesReturnDetail, $this> */
     public function salesReturns(): HasMany
     {
         return $this->hasMany(SalesReturnDetail::class);
@@ -107,7 +130,7 @@ class SaleDetail extends Model
         }
 
         return round(
-            ($this->profit / $this->subtotal) * 100,
+            ((float) $this->profit / (float) $this->subtotal) * 100,
             2
         );
     }
@@ -134,7 +157,11 @@ class SaleDetail extends Model
     |--------------------------------------------------------------------------
     */
 
-    public function scopeLatestFirst($query)
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeLatestFirst(Builder $query): Builder
     {
         return $query->orderByDesc('id');
     }

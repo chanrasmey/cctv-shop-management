@@ -18,11 +18,12 @@ class PurchaseReturnService
     public function __construct(
         protected StockService $stockService,
         protected CostService $costService
-    ) {
-    }
+    ) {}
 
     /**
      * Create Purchase Return.
+     *
+     * @param  array<string, mixed>  $data
      */
     public function create(
         Purchase $purchase,
@@ -67,15 +68,15 @@ class PurchaseReturnService
              * Create Purchase Return header.
              */
             $purchaseReturn = PurchaseReturn::create([
-                'return_no'   => $this->generateReturnNumber(),
+                'return_no' => $this->generateReturnNumber(),
                 'purchase_id' => $purchase->id,
                 'supplier_id' => $purchase->supplier_id,
                 'return_date' => $data['return_date']
                     ?? now()->toDateString(),
-                'subtotal'    => 0,
-                'remark'      => $data['remark'] ?? null,
-                'status'      => 'Completed',
-                'created_by'  => Auth::id(),
+                'subtotal' => 0,
+                'remark' => $data['remark'] ?? null,
+                'status' => 'Completed',
+                'created_by' => Auth::id(),
             ]);
 
             /**
@@ -94,17 +95,7 @@ class PurchaseReturnService
                 'subtotal' => $subtotal,
             ]);
 
-            /**
-             * Optional model helper.
-             */
-            if (
-                method_exists(
-                    $purchaseReturn,
-                    'recalculateTotals'
-                )
-            ) {
-                $purchaseReturn->recalculateTotals();
-            }
+            $purchaseReturn->recalculateTotals();
 
             /**
              * Reload relationships.
@@ -159,8 +150,11 @@ class PurchaseReturnService
             $running
         );
     }
+
     /**
      * Validate Purchase Return request.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function validateReturnData(
         Purchase $purchase,
@@ -198,7 +192,7 @@ class PurchaseReturnService
         foreach ($data['purchase_detail_id'] as $index => $detailId) {
 
             $purchaseDetail = PurchaseDetail::query()
-                ->find($detailId);
+                ->find((int) $detailId);
 
             if (! $purchaseDetail) {
                 throw new InvalidArgumentException(
@@ -236,8 +230,11 @@ class PurchaseReturnService
             }
         }
     }
+
     /**
      * Process Purchase Return Details.
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function processDetails(
         Purchase $purchase,
@@ -253,7 +250,7 @@ class PurchaseReturnService
              * Always reload Purchase Detail directly from database.
              */
             $purchaseDetail = PurchaseDetail::query()
-                ->findOrFail($detailId);
+                ->findOrFail((int) $detailId);
 
             if (
                 (int) $purchaseDetail->purchase_id !==
@@ -302,15 +299,14 @@ class PurchaseReturnService
              * Always check CURRENT stock from database.
              */
             $currentStock = (float) Product::query()
-    ->whereKey($product->id)
-    ->value('stock');
+                ->whereKey($product->id)
+                ->value('stock');
 
-
-if ($currentStock < $qty) {
-    throw new InvalidArgumentException(
-        'Cannot return purchase because available stock is lower than the return quantity.'
-    );
-}
+            if ($currentStock < $qty) {
+                throw new InvalidArgumentException(
+                    'Cannot return purchase because available stock is lower than the return quantity.'
+                );
+            }
 
             /**
              * Determine unit cost.
@@ -336,10 +332,10 @@ if ($currentStock < $qty) {
             PurchaseReturnDetail::create([
                 'purchase_return_id' => $purchaseReturn->id,
                 'purchase_detail_id' => $purchaseDetail->id,
-                'product_id'         => $product->id,
-                'qty'                => $qty,
-                'unit_cost'          => $unitCost,
-                'subtotal'           => $lineSubtotal,
+                'product_id' => $product->id,
+                'qty' => $qty,
+                'unit_cost' => $unitCost,
+                'subtotal' => $lineSubtotal,
             ]);
 
             /**
@@ -367,6 +363,7 @@ if ($currentStock < $qty) {
             2
         );
     }
+
     /**
      * Cancel Purchase Return.
      */
@@ -428,6 +425,7 @@ if ($currentStock < $qty) {
             ]);
         });
     }
+
     /**
      * Remaining quantity that can still be returned.
      */
@@ -482,6 +480,7 @@ if ($currentStock < $qty) {
             $product->fresh()
         );
     }
+
     /**
      * Hook executed after a Purchase Return is created.
      */

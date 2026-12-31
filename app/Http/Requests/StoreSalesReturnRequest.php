@@ -16,10 +16,18 @@ class StoreSalesReturnRequest extends FormRequest
 
     /**
      * Validation rules.
+     *
+     * @return array<string, mixed>
      */
     public function rules(): array
     {
         return [
+
+            'sale_id' => [
+                'required',
+                'integer',
+                'exists:sales,id',
+            ],
 
             'return_date' => [
                 'required',
@@ -47,7 +55,15 @@ class StoreSalesReturnRequest extends FormRequest
             'qty' => [
                 'required',
                 'array',
-                'same:sale_detail_id',
+                function ($attribute, $value, $fail) {
+
+                    if (count($value) !== count($this->input('sale_detail_id', []))) {
+
+                        $fail('The number of quantities must match the number of selected items.');
+
+                    }
+
+                },
             ],
 
             'qty.*' => [
@@ -88,23 +104,17 @@ class StoreSalesReturnRequest extends FormRequest
     {
         return [
 
-            'sale_detail_id.required' =>
-                'Please select at least one product.',
+            'sale_detail_id.required' => 'Please select at least one product.',
 
-            'sale_detail_id.*.exists' =>
-                'The selected sale item is invalid.',
+            'sale_detail_id.*.exists' => 'The selected sale item is invalid.',
 
-            'qty.required' =>
-                'Return quantity is required.',
+            'qty.required' => 'Return quantity is required.',
 
-            'qty.*.gt' =>
-                'Return quantity must be greater than zero.',
+            'qty.*.gt' => 'Return quantity must be greater than zero.',
 
-            'qty.*.numeric' =>
-                'Return quantity must be numeric.',
+            'qty.*.numeric' => 'Return quantity must be numeric.',
 
-            'return_date.required' =>
-                'Return date is required.',
+            'return_date.required' => 'Return date is required.',
 
         ];
     }

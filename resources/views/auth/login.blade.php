@@ -43,5 +43,16 @@
                 {{ __('Log in') }}
             </x-primary-button>
         </div>
+
+        @if (\Illuminate\Support\Facades\Schema::hasTable('users') && \App\Models\User::count() === 0 && \Illuminate\Support\Facades\Route::has('register'))
+            <div class="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 text-center">
+                <p class="text-sm text-gray-600 dark:text-gray-400">
+                    No user accounts exist yet.
+                    <a href="{{ route('register') }}" class="underline font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500">
+                        Create First Admin Account
+                    </a>
+                </p>
+            </div>
+        @endif
     </form>
 </x-guest-layout>

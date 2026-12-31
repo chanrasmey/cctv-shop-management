@@ -1,5 +1,13 @@
 <?php
 
+use JeroenNoten\LaravelAdminLte\Menu\Filters\ActiveFilter;
+use JeroenNoten\LaravelAdminLte\Menu\Filters\ClassesFilter;
+use JeroenNoten\LaravelAdminLte\Menu\Filters\DataFilter;
+use JeroenNoten\LaravelAdminLte\Menu\Filters\GateFilter;
+use JeroenNoten\LaravelAdminLte\Menu\Filters\HrefFilter;
+use JeroenNoten\LaravelAdminLte\Menu\Filters\LangFilter;
+use JeroenNoten\LaravelAdminLte\Menu\Filters\SearchFilter;
+
 return [
 
     /*
@@ -297,134 +305,258 @@ return [
     | https://github.com/jeroennoten/Laravel-AdminLTE/wiki/Menu-Configuration
     |
     */
-'menu' => [
-
-    [
-        'text' => 'Dashboard',
-        'route' => 'dashboard',
-        'icon' => 'fas fa-tachometer-alt',
-    ],
-
-    ['header' => 'MASTER DATA'],
-
-    [
-        'text' => 'Categories',
-        'route' => 'categories.index',
-        'icon' => 'fas fa-tags',
-    ],
-
-    [
-        'text' => 'Brands',
-        'route' => 'brands.index',
-        'icon' => 'fas fa-copyright'
-    ],
-
-    [
-        'text' => 'Units',
-        'route' => 'units.index',
-        'icon' => 'fas fa-ruler',
-    ],
-
-    [
-        'text' => 'Suppliers',
-        'route' => 'suppliers.index',
-        'icon' => 'fas fa-truck',
-    ],
-
-    [
-        'text' => 'Customers',
-        'route' => 'customers.index',
-        'icon' => 'fas fa-users',
-    ],
-
-    [
-         'text' => 'Products',
-         'route' => 'products.index',
-         'icon' => 'fas fa-box',
-    ],
-
-    ['header' => 'TRANSACTION'],
-
-    [
-        'text' => 'Purchases',
-        'route' => 'purchases.index',
-        'icon' => 'fas fa-shopping-cart',
-   ],
-
-    [
-        'text' => 'Sales',
-        'route' => 'sales.index',
-        'icon' => 'fas fa-cash-register',
-    ],
-
-    [
-        'text' => 'Purchase Returns',
-        'url' => '#',
-        'icon' => 'fas fa-undo',
-    ],
-
-    [
-        'text' => 'Sales Returns',
-        'url' => '#',
-        'icon' => 'fas fa-reply',
-    ],
-
-    ['header' => 'REPORTS'],
-
-[
-    'text' => 'Inventory Report',
-    'route' => 'reports.inventory',
-    'icon' => 'fas fa-chart-bar',
-],
-
-[
-    'text' => 'Sales Report',
-    'route' => 'reports.sales',
-    'icon' => 'fas fa-chart-line',
-],
-
-[
-    'text' => 'Purchase Report',
-    'route' => 'reports.purchases',
-    'icon' => 'fas fa-file-invoice',
-],
-
-[
-    'text' => 'Stock Report',
-    'route' => 'reports.stock',
-    'icon' => 'fas fa-boxes',
-],
-
-    ['header' => 'SYSTEM'],
-
-[
-    'text' => 'Administration',
-    'icon' => 'fas fa-tools',
-
-    'submenu' => [
+    'menu' => [
 
         [
-            'text' => 'Users',
-            'url' => '#',
-            'icon' => 'fas fa-user',
+            'text' => 'Dashboard',
+            'route' => 'dashboard',
+            'icon' => 'fas fa-tachometer-alt',
+        ],
+
+        ['header' => 'MASTER DATA'],
+
+        [
+            'text' => 'Categories',
+            'route' => 'categories.index',
+            'icon' => 'fas fa-tags',
+            'can' => 'categories.view',
         ],
 
         [
-            'text' => 'Roles',
-            'url' => '#',
-            'icon' => 'fas fa-user-shield',
+            'text' => 'Brands',
+            'route' => 'brands.index',
+            'icon' => 'fas fa-copyright',
+            'can' => 'brands.view',
         ],
 
         [
-            'text' => 'Company Settings',
-            'route' => 'settings.company.edit',
-            'icon' => 'fas fa-building',
+            'text' => 'Units',
+            'route' => 'units.index',
+            'icon' => 'fas fa-ruler',
+            'can' => 'units.view',
+        ],
+
+        [
+            'text' => 'Suppliers',
+            'route' => 'suppliers.index',
+            'icon' => 'fas fa-truck',
+            'can' => 'suppliers.view',
+        ],
+
+        [
+            'text' => 'Customers',
+            'route' => 'customers.index',
+            'icon' => 'fas fa-users',
+            'can' => 'customers.view',
+        ],
+
+        [
+            'text' => 'Products',
+            'route' => 'products.index',
+            'icon' => 'fas fa-box',
+            'can' => 'products.view',
+        ],
+
+        ['header' => 'TRANSACTION'],
+
+        [
+            'text' => 'Purchases',
+            'route' => 'purchases.index',
+            'icon' => 'fas fa-shopping-cart',
+            'can' => 'purchases.view',
+        ],
+
+        [
+            'text' => 'Sales',
+            'route' => 'sales.index',
+            'icon' => 'fas fa-cash-register',
+            'can' => 'sales.view',
+        ],
+
+        [
+            'text' => 'Purchase Returns',
+            'route' => 'purchase-returns.index',
+            'icon' => 'fas fa-undo',
+            'can' => 'purchase-returns.view',
+        ],
+
+        [
+            'text' => 'Sales Returns',
+            'route' => 'sales-returns.index',
+            'icon' => 'fas fa-reply',
+            'can' => 'sales-returns.view',
+        ],
+
+        [
+            'text' => 'Stock Adjustments',
+            'route' => 'stock-adjustments.index',
+            'icon' => 'fas fa-sliders-h',
+            'can' => 'stock-adjustments.view',
+        ],
+
+        ['header' => 'INSTALLATION & SERVICES'],
+
+        [
+            'text' => 'Service Catalog',
+            'route' => 'services.index',
+            'icon' => 'fas fa-concierge-bell',
+            'can' => 'services.view',
+        ],
+
+        [
+            'text' => 'Technicians',
+            'route' => 'technicians.index',
+            'icon' => 'fas fa-user-cog',
+            'can' => 'technicians.view',
+        ],
+
+        [
+            'text' => 'Quotations',
+            'route' => 'quotations.index',
+            'icon' => 'fas fa-file-signature',
+            'can' => 'quotations.view',
+        ],
+
+        [
+            'text' => 'Installation Jobs',
+            'route' => 'installation-jobs.index',
+            'icon' => 'fas fa-tools',
+            'can' => 'installation-jobs.view',
+        ],
+
+        [
+            'text' => 'Service Tickets',
+            'route' => 'service-tickets.index',
+            'icon' => 'fas fa-headset',
+            'can' => 'service-tickets.view',
+        ],
+
+        [
+            'text' => 'Maintenance',
+            'route' => 'maintenance-schedules.index',
+            'icon' => 'fas fa-calendar-check',
+            'can' => 'maintenance-schedules.view',
+        ],
+
+        [
+            'text' => 'Service Reports',
+            'route' => 'service-reports.index',
+            'icon' => 'fas fa-clipboard-list',
+            'can' => 'reports.view',
+        ],
+
+        ['header' => 'REPORTS'],
+
+        [
+            'text' => 'Inventory Report',
+            'route' => 'reports.inventory.index',
+            'icon' => 'fas fa-chart-bar',
+            'can' => 'reports.view',
+        ],
+
+        [
+            'text' => 'Sales Report',
+            'route' => 'reports.sales',
+            'icon' => 'fas fa-chart-line',
+            'can' => 'reports.view',
+        ],
+
+        [
+            'text' => 'Purchase Report',
+            'route' => 'reports.purchases',
+            'icon' => 'fas fa-file-invoice',
+            'can' => 'reports.view',
+        ],
+
+        [
+            'text' => 'Sales Return Report',
+            'route' => 'reports.sales_returns',
+            'icon' => 'fas fa-reply',
+            'can' => 'reports.view',
+        ],
+
+        [
+            'text' => 'Purchase Return Report',
+            'route' => 'reports.purchase_returns',
+            'icon' => 'fas fa-undo',
+            'can' => 'reports.view',
+        ],
+
+        [
+            'text' => 'Stock Report',
+            'route' => 'reports.stock',
+            'icon' => 'fas fa-boxes',
+            'can' => 'reports.view',
+        ],
+
+        [
+            'text' => 'Stock Card Report',
+            'route' => 'reports.stock-card.index',
+            'icon' => 'fas fa-clipboard-list',
+            'can' => 'reports.view',
+        ],
+
+        [
+            'text' => 'Stock Valuation Report',
+            'route' => 'reports.stock-valuation.index',
+            'icon' => 'fas fa-coins',
+            'can' => 'reports.view',
+        ],
+
+        [
+            'text' => 'Profit & Loss Report',
+            'route' => 'reports.profit-loss.index',
+            'icon' => 'fas fa-balance-scale-right',
+            'can' => 'reports.view',
+        ],
+
+        [
+            'text' => 'Balance Sheet Report',
+            'route' => 'reports.balance-sheet.index',
+            'icon' => 'fas fa-landmark',
+            'can' => 'reports.view',
+        ],
+
+        ['header' => 'SYSTEM'],
+
+        [
+            'text' => 'Administration',
+            'icon' => 'fas fa-tools',
+
+            'submenu' => [
+
+                [
+                    'text' => 'Users',
+                    'route' => 'users.index',
+                    'icon' => 'fas fa-user',
+                    'can' => 'users.manage',
+                ],
+
+                [
+                    'text' => 'Roles',
+                    'route' => 'roles.index',
+                    'icon' => 'fas fa-user-shield',
+                    'can' => 'roles.manage',
+                ],
+
+                [
+                    'text' => 'Company Settings',
+                    'route' => 'settings.company.edit',
+                    'icon' => 'fas fa-building',
+                    'can' => 'settings.manage',
+                ],
+
+                [
+                    'text' => 'Backup & Restore',
+                    'route' => 'settings.backups.index',
+                    'icon' => 'fas fa-database',
+                    'can' => 'settings.manage',
+                ],
+
+            ],
         ],
 
     ],
-],
-
-],
     /*
     |--------------------------------------------------------------------------
     | Menu Filters
@@ -438,13 +570,13 @@ return [
     */
 
     'filters' => [
-        JeroenNoten\LaravelAdminLte\Menu\Filters\GateFilter::class,
-        JeroenNoten\LaravelAdminLte\Menu\Filters\HrefFilter::class,
-        JeroenNoten\LaravelAdminLte\Menu\Filters\SearchFilter::class,
-        JeroenNoten\LaravelAdminLte\Menu\Filters\ActiveFilter::class,
-        JeroenNoten\LaravelAdminLte\Menu\Filters\ClassesFilter::class,
-        JeroenNoten\LaravelAdminLte\Menu\Filters\LangFilter::class,
-        JeroenNoten\LaravelAdminLte\Menu\Filters\DataFilter::class,
+        GateFilter::class,
+        HrefFilter::class,
+        SearchFilter::class,
+        ActiveFilter::class,
+        ClassesFilter::class,
+        LangFilter::class,
+        DataFilter::class,
     ],
 
     /*
@@ -481,7 +613,7 @@ return [
             ],
         ],
         'Select2' => [
-            'active' => false,
+            'active' => true,
             'files' => [
                 [
                     'type' => 'js',
@@ -506,7 +638,7 @@ return [
             ],
         ],
         'Sweetalert2' => [
-            'active' => false,
+            'active' => true,
             'files' => [
                 [
                     'type' => 'js',

@@ -29,12 +29,76 @@
 
 @section('content')
 
+@if(session('error'))
+
+    <div class="alert alert-danger">
+        <i class="fas fa-ban"></i>
+        {{ session('error') }}
+    </div>
+
+@endif
+
+@if($errors->any())
+
+    <div class="alert alert-danger">
+
+        <h5>
+            <i class="fas fa-ban"></i>
+            The sale could not be saved. Please fix the following:
+        </h5>
+
+        <ul class="mb-0">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+
+    </div>
+
+@endif
+
 <form action="{{ route('sales.store') }}"
       method="POST"
       id="sale-form"
       autocomplete="off">
 
     @csrf
+
+    <div class="card card-outline card-info">
+
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-receipt mr-1"></i>
+                Sale Information
+            </h3>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-4">
+
+                    <div class="form-group mb-0">
+
+                        <label>Sale Date <span class="text-danger">*</span></label>
+
+                        <input type="date"
+                               name="sale_date"
+                               class="form-control @error('sale_date') is-invalid @enderror"
+                               value="{{ old('sale_date', now()->toDateString()) }}"
+                               required>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
 
     <div class="row">
 

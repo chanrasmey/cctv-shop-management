@@ -3,6 +3,8 @@
 namespace App\Exports;
 
 use App\Models\CompanySetting;
+use App\Models\SalesReturn;
+use Illuminate\Support\Enumerable;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
@@ -11,13 +13,17 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class SalesReturnReportExport
 {
-    public function export($returns, array $filters = [])
+    /**
+     * @param  Enumerable<int, SalesReturn>  $returns
+     * @param  array<string, mixed>  $filters
+     */
+    public function export(Enumerable $returns, array $filters = []): Xlsx
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
 
         $sheet = $spreadsheet->getActiveSheet();
 
-        $company = CompanySetting::first();
+        $company = CompanySetting::current();
 
         // Company Name
         $sheet->mergeCells('A1:G1');
@@ -57,9 +63,9 @@ class SalesReturnReportExport
         $sheet->setCellValue(
             'A5',
             'Date : '
-            . ($filters['date_from'] ?? 'All')
-            . ' - '
-            . ($filters['date_to'] ?? 'All')
+            .($filters['date_from'] ?? 'All')
+            .' - '
+            .($filters['date_to'] ?? 'All')
         );
 
         // Header
@@ -77,7 +83,7 @@ class SalesReturnReportExport
 
         foreach (range('A', 'G') as $index => $column) {
             $sheet->setCellValue(
-                $column . $row,
+                $column.$row,
                 $headers[$index]
             );
         }
@@ -131,7 +137,7 @@ class SalesReturnReportExport
 
             $sheet->setCellValue(
                 'F'.$row,
-                $return->grand_total
+                $return->subtotal
             );
 
             $sheet->setCellValue(
@@ -140,7 +146,7 @@ class SalesReturnReportExport
             );
 
             $totalQty += $qty;
-            $totalAmount += $return->grand_total;
+            $totalAmount += $return->subtotal;
 
             $row++;
         }

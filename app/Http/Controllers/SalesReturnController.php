@@ -6,19 +6,18 @@ use App\Http\Requests\StoreSalesReturnRequest;
 use App\Models\Customer;
 use App\Models\Sale;
 use App\Models\SalesReturn;
+use App\Models\SalesReturnDetail;
 use App\Services\Sales\SalesReturnService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class SalesReturnController extends Controller
 {
     public function __construct(
         protected SalesReturnService $salesReturnService
-    ) {
-    }
+    ) {}
 
     /**
      * Display a listing of Sales Returns.
@@ -38,7 +37,7 @@ class SalesReturnController extends Controller
                 $q->where('return_no', 'like', "%{$keyword}%")
                     ->orWhereHas('customer', function ($customer) use ($keyword) {
 
-                        $customer->where('customer_name', 'like', "%{$keyword}%");
+                        $customer->where('name', 'like', "%{$keyword}%");
 
                     });
 
@@ -75,16 +74,24 @@ class SalesReturnController extends Controller
             ->paginate(15)
             ->withQueryString();
 
+        $summary = [
+            'returns' => SalesReturn::count(),
+            'refund' => (float) SalesReturn::sum('subtotal'),
+            'items' => (float) SalesReturnDetail::sum('qty'),
+        ];
+
         return view('sales_returns.index', [
-            'salesReturns' => $salesReturns,
-            'customers'    => Customer::orderBy('customer_name')->get(),
-            'statuses'     => [
+            'returns' => $salesReturns,
+            'customers' => Customer::orderBy('name')->get(),
+            'summary' => $summary,
+            'statuses' => [
                 'Draft',
                 'Completed',
                 'Cancelled',
             ],
         ]);
     }
+
     /**
      * Show the form for creating a new Sales Return.
      */
@@ -136,13 +143,13 @@ class SalesReturnController extends Controller
             'sales' => $sales,
         ]);
     }
+
     /**
      * Store a newly created Sales Return.
      */
     public function store(
         StoreSalesReturnRequest $request
-    ): RedirectResponse
-    {
+    ): RedirectResponse {
         try {
 
             $salesReturn = $this->salesReturnService->store(
@@ -175,8 +182,7 @@ class SalesReturnController extends Controller
      */
     public function show(
         SalesReturn $salesReturn
-    ): View
-    {
+    ): View {
         $salesReturn->load([
             'customer',
             'sale',
@@ -194,8 +200,7 @@ class SalesReturnController extends Controller
      */
     public function print(
         SalesReturn $salesReturn
-    ): View
-    {
+    ): View {
         $salesReturn->load([
             'customer',
             'sale',
@@ -207,13 +212,13 @@ class SalesReturnController extends Controller
             compact('salesReturn')
         );
     }
+
     /**
      * Cancel a Sales Return.
      */
     public function cancel(
         SalesReturn $salesReturn
-    ): RedirectResponse
-    {
+    ): RedirectResponse {
         try {
 
             $this->salesReturnService->cancel($salesReturn);
@@ -242,8 +247,7 @@ class SalesReturnController extends Controller
      */
     public function destroy(
         SalesReturn $salesReturn
-    ): RedirectResponse
-    {
+    ): RedirectResponse {
         try {
 
             $this->salesReturnService->delete($salesReturn);

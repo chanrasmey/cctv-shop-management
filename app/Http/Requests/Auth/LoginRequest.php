@@ -50,6 +50,21 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        /*
+         * Credentials were valid, but the account may have been
+         * deactivated via User Management. Reject the session
+         * immediately rather than letting a disabled account in.
+         */
+        if (! Auth::user()->is_active) {
+            Auth::logout();
+
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'email' => 'This account has been deactivated. Please contact an administrator.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

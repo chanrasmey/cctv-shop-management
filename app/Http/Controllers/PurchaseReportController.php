@@ -6,10 +6,14 @@ use App\Exports\PurchaseReportExport;
 use App\Services\Reports\PdfReportService;
 use App\Services\Reports\PurchaseReportService;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PurchaseReportController extends Controller
 {
     protected PurchaseReportService $service;
+
     protected PdfReportService $pdfService;
 
     public function __construct(
@@ -20,7 +24,7 @@ class PurchaseReportController extends Controller
         $this->pdfService = $pdfService;
     }
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $filters = $request->only([
             'date_from',
@@ -31,14 +35,14 @@ class PurchaseReportController extends Controller
 
         return view('reports.purchases.index', [
             'purchases' => $this->service->purchases($filters),
-            'summary'   => $this->service->summary($filters),
+            'summary' => $this->service->summary($filters),
             'suppliers' => $this->service->suppliers(),
-            'statuses'  => $this->service->statuses(),
-            'filters'   => $filters,
+            'statuses' => $this->service->statuses(),
+            'filters' => $filters,
         ]);
     }
 
-    public function print(Request $request)
+    public function print(Request $request): View
     {
         $filters = $request->only([
             'date_from',
@@ -49,15 +53,15 @@ class PurchaseReportController extends Controller
 
         return view('reports.purchases.print', [
             'purchases' => $this->service->purchasesForPrint($filters),
-            'summary'   => $this->service->summary($filters),
+            'summary' => $this->service->summary($filters),
             'suppliers' => $this->service->suppliers(),
-            'statuses'  => $this->service->statuses(),
-            'filters'   => $filters,
-            'company'   => $this->service->company(),
+            'statuses' => $this->service->statuses(),
+            'filters' => $filters,
+            'company' => $this->service->company(),
         ]);
     }
 
-    public function excel(Request $request)
+    public function excel(Request $request): StreamedResponse
     {
         $filters = $request->only([
             'date_from',
@@ -66,7 +70,7 @@ class PurchaseReportController extends Controller
             'status',
         ]);
 
-        $writer = (new PurchaseReportExport())->export(
+        $writer = (new PurchaseReportExport)->export(
             $this->service->purchasesForPrint($filters),
             $filters
         );
@@ -75,15 +79,14 @@ class PurchaseReportController extends Controller
             function () use ($writer) {
                 $writer->save('php://output');
             },
-            'Purchase_Report_' . now()->format('Ymd_His') . '.xlsx',
+            'Purchase_Report_'.now()->format('Ymd_His').'.xlsx',
             [
-                'Content-Type' =>
-                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             ]
         );
     }
 
-    public function pdf(Request $request)
+    public function pdf(Request $request): Response
     {
         $filters = $request->only([
             'date_from',
@@ -96,14 +99,14 @@ class PurchaseReportController extends Controller
             'reports.purchases.pdf',
             [
                 'purchases' => $this->service->purchasesForPrint($filters),
-                'summary'   => $this->service->summary($filters),
+                'summary' => $this->service->summary($filters),
                 'suppliers' => $this->service->suppliers(),
-                'statuses'  => $this->service->statuses(),
-                'filters'   => $filters,
-                'company'   => $this->service->company(),
+                'statuses' => $this->service->statuses(),
+                'filters' => $filters,
+                'company' => $this->service->company(),
                 'generated' => now(),
             ],
-            'Purchase_Report_' . now()->format('Ymd_His') . '.pdf'
+            'Purchase_Report_'.now()->format('Ymd_His').'.pdf'
         );
     }
 }

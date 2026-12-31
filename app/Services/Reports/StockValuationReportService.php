@@ -6,161 +6,182 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\CompanySetting;
 use App\Models\Product;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection as SupportCollection;
 
 class StockValuationReportService
 {
-    public function items(array $filters = [])
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return LengthAwarePaginator<int, Product>
+     */
+    public function items(array $filters = []): LengthAwarePaginator
     {
         return $this->query($filters)
             ->paginate(50)
             ->withQueryString();
     }
 
-    public function itemsForPrint(array $filters = [])
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Collection<int, Product>
+     */
+    public function itemsForPrint(array $filters = []): Collection
     {
         return $this->query($filters)->get();
     }
 
-    public function summary(array $filters = [])
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array{total_products: int, total_qty: float, cost_value: float, selling_value: float, gross_profit: float}
+     */
+    public function summary(array $filters = []): array
     {
         $items = $this->query($filters)->get();
 
-        $totalQty = $items->sum('stock');
+        $totalQty = (float) $items->sum('stock');
 
-        $totalCostValue = $items->sum(function ($item) {
-            return $item->stock * $item->average_cost;
-        });
+        $totalCostValue = (float) $items->sum(
+            fn (Product $item): float => (float) $item->stock * (float) $item->average_cost
+        );
 
-        $totalSellValue = $items->sum(function ($item) {
-            return $item->stock * $item->sell_price;
-        });
+        $totalSellValue = (float) $items->sum(
+            fn (Product $item): float => (float) $item->stock * (float) $item->sell_price
+        );
 
         return [
-
             'total_products' => $items->count(),
-
             'total_qty' => $totalQty,
-
             'cost_value' => $totalCostValue,
-
             'selling_value' => $totalSellValue,
-
             'gross_profit' => $totalSellValue - $totalCostValue,
-
         ];
     }
 
-    protected function query(array $filters = [])
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Product>
+     */
+    protected function query(array $filters = []): Builder
     {
         return Product::query()
-
             ->with([
                 'category',
                 'brand',
                 'unit',
                 'supplier',
             ])
-
             ->when(
-                !empty($filters['category_id']),
-                fn ($query) => $query->where(
+                ! empty($filters['category_id']),
+                fn (Builder $query) => $query->where(
                     'category_id',
                     $filters['category_id']
                 )
             )
-
             ->when(
-                !empty($filters['brand_id']),
-                fn ($query) => $query->where(
+                ! empty($filters['brand_id']),
+                fn (Builder $query) => $query->where(
                     'brand_id',
                     $filters['brand_id']
                 )
             )
-
             ->orderBy('product_name');
     }
-        public function categories()
+
+    /**
+     * @return Collection<int, Category>
+     */
+    public function categories(): Collection
     {
         return Category::orderBy('name')->get();
     }
 
-    public function brands()
+    /**
+     * @return Collection<int, Brand>
+     */
+    public function brands(): Collection
     {
         return Brand::orderBy('name')->get();
     }
 
-    public function company()
+    public function company(): ?CompanySetting
     {
         return CompanySetting::first();
     }
 
-    public function categorySummary(array $filters = [])
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return SupportCollection<int, array{category: string, products: int<0, max>, qty: float, cost_value: float, selling_value: float, gross_profit: float}>
+     */
+    public function categorySummary(array $filters = []): SupportCollection
     {
         return $this->query($filters)
             ->get()
-            ->groupBy(fn ($item) => optional($item->category)->category_name ?? 'Uncategorized')
-            ->map(function ($items, $category) {
+            ->groupBy(fn (Product $item): string => $item->category->name ?? 'Uncategorized')
+            ->map(function (Collection $items, string $category): array {
+                $qty = (float) $items->sum('stock');
 
-                $qty = $items->sum('stock');
+                $costValue = (float) $items->sum(
+                    fn (Product $item): float => (float) $item->stock * (float) $item->average_cost
+                );
 
-                $costValue = $items->sum(function ($item) {
-                    return $item->stock * $item->average_cost;
-                });
-
-                $sellValue = $items->sum(function ($item) {
-                    return $item->stock * $item->sell_price;
-                });
+                $sellValue = (float) $items->sum(
+                    fn (Product $item): float => (float) $item->stock * (float) $item->sell_price
+                );
 
                 return [
-                    'category'      => $category,
-                    'products'      => $items->count(),
-                    'qty'           => $qty,
-                    'cost_value'    => $costValue,
+                    'category' => $category,
+                    'products' => $items->count(),
+                    'qty' => $qty,
+                    'cost_value' => $costValue,
                     'selling_value' => $sellValue,
-                    'gross_profit'  => $sellValue - $costValue,
+                    'gross_profit' => $sellValue - $costValue,
                 ];
             })
             ->values();
     }
 
-    public function brandSummary(array $filters = [])
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return SupportCollection<int, array{brand: string, products: int<0, max>, qty: float, cost_value: float, selling_value: float, gross_profit: float}>
+     */
+    public function brandSummary(array $filters = []): SupportCollection
     {
         return $this->query($filters)
             ->get()
-            ->groupBy(fn ($item) => optional($item->brand)->brand_name ?? 'No Brand')
-            ->map(function ($items, $brand) {
+            ->groupBy(fn (Product $item): string => $item->brand->name ?? 'No Brand')
+            ->map(function (Collection $items, string $brand): array {
+                $qty = (float) $items->sum('stock');
 
-                $qty = $items->sum('stock');
+                $costValue = (float) $items->sum(
+                    fn (Product $item): float => (float) $item->stock * (float) $item->average_cost
+                );
 
-                $costValue = $items->sum(function ($item) {
-                    return $item->stock * $item->average_cost;
-                });
-
-                $sellValue = $items->sum(function ($item) {
-                    return $item->stock * $item->sell_price;
-                });
+                $sellValue = (float) $items->sum(
+                    fn (Product $item): float => (float) $item->stock * (float) $item->sell_price
+                );
 
                 return [
-                    'brand'         => $brand,
-                    'products'      => $items->count(),
-                    'qty'           => $qty,
-                    'cost_value'    => $costValue,
+                    'brand' => $brand,
+                    'products' => $items->count(),
+                    'qty' => $qty,
+                    'cost_value' => $costValue,
                     'selling_value' => $sellValue,
-                    'gross_profit'  => $sellValue - $costValue,
+                    'gross_profit' => $sellValue - $costValue,
                 ];
             })
             ->values();
     }
-        public function stockStatus(Product $product): string
+
+    public function stockStatus(Product $product): string
     {
-        if ($product->stock <= 0) {
+        if ((float) $product->stock <= 0) {
             return 'Out of Stock';
         }
 
-        if (
-            !is_null($product->minimum_stock)
-            && $product->stock <= $product->minimum_stock
-        ) {
+        if ((float) $product->stock <= (float) $product->minimum_stock) {
             return 'Low Stock';
         }
 
@@ -171,19 +192,20 @@ class StockValuationReportService
     {
         return match ($this->stockStatus($product)) {
             'Out of Stock' => 'danger',
-            'Low Stock'    => 'warning',
-            default         => 'success',
+            'Low Stock' => 'warning',
+            default => 'success',
         };
     }
 
-    public function lowStockItems(array $filters = [])
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Collection<int, Product>
+     */
+    public function lowStockItems(array $filters = []): Collection
     {
         return $this->query($filters)
             ->get()
-            ->filter(function ($product) {
-                return !is_null($product->minimum_stock)
-                    && $product->stock <= $product->minimum_stock;
-            })
+            ->filter(fn (Product $product): bool => (float) $product->stock <= (float) $product->minimum_stock)
             ->values();
     }
 }

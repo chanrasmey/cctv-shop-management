@@ -98,14 +98,14 @@
 
                                         <option
                                             value="{{ $sale->id }}"
-                                            data-customer="{{ $sale->customer?->customer_name }}"
+                                            data-customer="{{ $sale->customer?->name }}"
                                             data-customer-id="{{ $sale->customer_id }}"
                                             data-date="{{ optional($sale->sale_date)->format('Y-m-d') }}"
                                             @selected(old('sale_id') == $sale->id)>
 
                                             {{ $sale->sale_no }}
                                             -
-                                            {{ $sale->customer?->customer_name }}
+                                            {{ $sale->customer?->name }}
 
                                         </option>
 
@@ -454,6 +454,8 @@
 
 @endforeach
 
+@stop
+
 {{-- PART 3 STARTS HERE --}}
 @section('js')
 
@@ -573,7 +575,7 @@ ${Number(item.remaining_qty).toFixed(2)}
 
 <input
 type="number"
-step="0.01"
+step="1"
 min="0"
 max="${item.remaining_qty}"
 value="0"

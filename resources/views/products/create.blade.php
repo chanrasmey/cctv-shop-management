@@ -4,6 +4,11 @@
 
 @section('content_body')
 
+<div class="alert alert-info">
+    <i class="fas fa-info-circle mr-1"></i>
+    <strong>Tip:</strong> Normally, products are added automatically when you record a <a href="{{ route('purchases.create') }}" class="alert-link">New Purchase</a>. Use this form only for manual catalog setup or opening stock.
+</div>
+
 <div class="card">
 
     <div class="card-header">

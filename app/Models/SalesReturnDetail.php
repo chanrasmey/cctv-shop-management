@@ -5,6 +5,22 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int $sales_return_id
+ * @property int $sale_detail_id
+ * @property int $product_id
+ * @property string $qty
+ * @property string $unit_price
+ * @property string $unit_cost
+ * @property string $subtotal
+ * @property string $profit_adjustment
+ * @property string|null $reason
+ * @property string|null $remark
+ * @property-read SalesReturn $salesReturn
+ * @property-read SaleDetail $saleDetail
+ * @property-read Product $product
+ */
 class SalesReturnDetail extends Model
 {
     protected $fillable = [
@@ -34,6 +50,7 @@ class SalesReturnDetail extends Model
     |--------------------------------------------------------------------------
     */
 
+    /** @return BelongsTo<SalesReturn, $this> */
     public function salesReturn(): BelongsTo
     {
         return $this->belongsTo(
@@ -41,6 +58,7 @@ class SalesReturnDetail extends Model
         );
     }
 
+    /** @return BelongsTo<SaleDetail, $this> */
     public function saleDetail(): BelongsTo
     {
         return $this->belongsTo(
@@ -48,6 +66,7 @@ class SalesReturnDetail extends Model
         );
     }
 
+    /** @return BelongsTo<Product, $this> */
     public function product(): BelongsTo
     {
         return $this->belongsTo(

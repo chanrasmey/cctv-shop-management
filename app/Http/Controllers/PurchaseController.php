@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePurchaseRequest;
+use App\Models\Brand;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\Supplier;
+use App\Models\Unit;
 use App\Services\Purchases\PurchaseService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -42,11 +45,17 @@ class PurchaseController extends Controller
         $products = Product::where('status', 1)
             ->orderBy('product_name')
             ->get();
+        $categories = Category::where('status', true)->orderBy('name')->get();
+        $brands = Brand::where('status', true)->orderBy('name')->get();
+        $units = Unit::where('status', true)->orderBy('name')->get();
 
         return view('purchases.create', compact(
             'purchaseNo',
             'suppliers',
-            'products'
+            'products',
+            'categories',
+            'brands',
+            'units'
         ));
     }
 
@@ -107,11 +116,17 @@ class PurchaseController extends Controller
         $products = Product::where('status', 1)
             ->orderBy('product_name')
             ->get();
+        $categories = Category::where('status', true)->orderBy('name')->get();
+        $brands = Brand::where('status', true)->orderBy('name')->get();
+        $units = Unit::where('status', true)->orderBy('name')->get();
 
         return view('purchases.edit', compact(
             'purchase',
             'suppliers',
-            'products'
+            'products',
+            'categories',
+            'brands',
+            'units'
         ));
     }
 

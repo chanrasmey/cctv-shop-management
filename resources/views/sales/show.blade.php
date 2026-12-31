@@ -25,14 +25,28 @@
 
         </a>
 
-        <a href="{{ route('sales.edit', $sale) }}"
-           class="btn btn-warning">
+        @if(! $sale->isCancelled())
+            <a href="{{ route('sales.edit', $sale) }}"
+               class="btn btn-warning">
 
-            <i class="fas fa-edit"></i>
+                <i class="fas fa-edit"></i>
 
-            Edit
+                Edit
 
-        </a>
+            </a>
+
+            <form action="{{ route('sales.cancel', $sale) }}"
+                  method="POST"
+                  class="d-inline"
+                  onsubmit="return confirm('Cancel this sale? Completed sales will restore stock.')">
+                @csrf
+                @method('PATCH')
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-ban"></i>
+                    Cancel
+                </button>
+            </form>
+        @endif
 
         <a href="{{ route('sales.print', $sale) }}"
            target="_blank"
@@ -51,6 +65,20 @@
 @stop
 
 @section('content')
+
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible">
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+        {{ session('success') }}
+    </div>
+@endif
+
+@if(session('error'))
+    <div class="alert alert-danger alert-dismissible">
+        <button type="button" class="close" data-dismiss="alert">&times;</button>
+        {{ session('error') }}
+    </div>
+@endif
 
 <div class="row">
 
@@ -114,7 +142,7 @@ Status
 
 <td>
 
-<span class="badge badge-success">
+<span class="badge badge-{{ $sale->status === 'Completed' ? 'success' : ($sale->status === 'Cancelled' ? 'danger' : ($sale->status === 'Draft' ? 'warning' : 'info')) }}">
 
 {{ ucfirst($sale->status) }}
 
@@ -134,7 +162,7 @@ Payment Method
 
 <td>
 
-{{ ucfirst($sale->payment_method) }}
+{{ ucfirst($sale->payment_method ?? 'Cash') }}
 
 </td>
 
@@ -150,7 +178,7 @@ Created By
 
 <td>
 
-{{ optional($sale->user)->name }}
+{{ optional($sale->creator)->name }}
 
 </td>
 
@@ -311,7 +339,7 @@ Address
 
                             <strong>
 
-                                {{ $item->product->name }}
+                                {{ $item->product->product_name }}
 
                             </strong>
 
@@ -319,7 +347,7 @@ Address
 
                             <small class="text-muted">
 
-                                {{ $item->product->code }}
+                                {{ $item->product->sku }}
 
                             </small>
 
@@ -333,19 +361,19 @@ Address
 
                         <td class="text-center">
 
-                            {{ number_format($item->quantity,2) }}
+                            {{ number_format($item->qty,2) }}
 
                         </td>
 
                         <td class="text-right">
 
-                            {{ number_format($item->price,2) }}
+                            {{ number_format($item->unit_price,2) }}
 
                         </td>
 
                         <td class="text-right">
 
-                            {{ number_format($item->discount,2) }}
+                            {{ number_format($item->discount_amount,2) }}
 
                         </td>
 
@@ -398,7 +426,7 @@ Address
 
             <div class="card-body">
 
-                {!! nl2br(e($sale->notes ?? '-')) !!}
+                {!! nl2br(e($sale->remark ?? '-')) !!}
 
             </div>
 
@@ -450,7 +478,23 @@ Address
 
                         <td class="text-right">
 
-                            {{ number_format($sale->discount, 2) }}
+                            {{ number_format($sale->discount_amount, 2) }}
+
+                        </td>
+
+                    </tr>
+
+                    <tr>
+
+                        <th>
+
+                            Tax
+
+                        </th>
+
+                        <td class="text-right">
+
+                            {{ number_format($sale->tax_amount, 2) }}
 
                         </td>
 

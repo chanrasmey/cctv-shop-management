@@ -28,6 +28,7 @@ class ViewServiceProvider extends ServiceProvider
 
             if ($company !== null) {
                 $view->with('company', $company);
+
                 return;
             }
 

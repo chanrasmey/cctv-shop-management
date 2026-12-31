@@ -112,6 +112,8 @@ class RunningNumberService
 
     /**
      * Table mapping.
+     *
+     * @return array<string, array{table: string, column: string}>
      */
     protected function mapping(): array
     {

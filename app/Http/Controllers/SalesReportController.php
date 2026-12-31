@@ -6,16 +6,18 @@ use App\Exports\SalesReportExport;
 use App\Services\Reports\PdfReportService;
 use App\Services\Reports\SalesReportService;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SalesReportController extends Controller
 {
     public function __construct(
         protected SalesReportService $service,
         protected PdfReportService $pdfService
-    ) {
-    }
+    ) {}
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $filters = $request->only([
             'date_from',
@@ -33,7 +35,7 @@ class SalesReportController extends Controller
         ]);
     }
 
-    public function print(Request $request)
+    public function print(Request $request): View
     {
         $filters = $request->only([
             'date_from',
@@ -52,7 +54,7 @@ class SalesReportController extends Controller
         ]);
     }
 
-    public function excel(Request $request)
+    public function excel(Request $request): StreamedResponse
     {
         $filters = $request->only([
             'date_from',
@@ -61,7 +63,7 @@ class SalesReportController extends Controller
             'status',
         ]);
 
-        $writer = (new SalesReportExport())->export(
+        $writer = (new SalesReportExport)->export(
             $this->service->salesForPrint($filters),
             $filters
         );
@@ -77,7 +79,7 @@ class SalesReportController extends Controller
         );
     }
 
-    public function pdf(Request $request)
+    public function pdf(Request $request): Response
     {
         $filters = $request->only([
             'date_from',

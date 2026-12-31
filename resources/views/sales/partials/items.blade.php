@@ -25,7 +25,7 @@
 
             <div class="col-md-12">
 
-                <label>
+                <label for="product_selector">
 
                     Search Product
 
@@ -45,33 +45,20 @@
                     @foreach($products as $product)
 
                         <option
-
                             value="{{ $product->id }}"
-
                             data-id="{{ $product->id }}"
-
                             data-sku="{{ $product->sku }}"
-
                             data-name="{{ $product->product_name }}"
-
                             data-barcode="{{ $product->barcode }}"
-
                             data-unit="{{ optional($product->unit)->name }}"
-
                             data-stock="{{ $product->stock }}"
-
                             data-price="{{ $product->sell_price }}">
 
                             {{ $product->sku }}
-
                             |
-
                             {{ $product->product_name }}
-
                             |
-
                             Stock :
-
                             {{ number_format($product->stock,2) }}
 
                         </option>
@@ -87,80 +74,36 @@
         <div class="table-responsive">
 
             <table
-                class="table table-bordered table-hover table-striped"
-                id="sale-items-table">
+                id="sale-items-table"
+                class="table table-bordered table-striped table-hover">
 
                 <thead class="thead-light">
 
-                <tr>
+                    <tr>
 
-                    <th width="45">
+                        <th width="45">#</th>
 
-                        #
+                        <th width="120">SKU</th>
 
-                    </th>
+                        <th>Product</th>
 
-                    <th width="120">
+                        <th width="150">Barcode</th>
 
-                        SKU
+                        <th width="80">Unit</th>
 
-                    </th>
+                        <th width="90" class="text-center">Stock</th>
 
-                    <th>
+                        <th width="90">Qty</th>
 
-                        Product
+                        <th width="130">Unit Price</th>
 
-                    </th>
+                        <th width="90">Disc %</th>
 
-                    <th width="150">
+                        <th width="140">Line Total</th>
 
-                        Barcode
+                        <th width="60">Action</th>
 
-                    </th>
-
-                    <th width="80">
-
-                        Unit
-
-                    </th>
-
-                    <th width="90" class="text-center">
-
-                        Stock
-
-                    </th>
-
-                    <th width="90">
-
-                        Qty
-
-                    </th>
-
-                    <th width="130">
-
-                        Unit Price
-
-                    </th>
-
-                    <th width="90">
-
-                        Disc %
-
-                    </th>
-
-                    <th width="140">
-
-                        Line Total
-
-                    </th>
-
-                    <th width="60">
-
-                        Action
-
-                    </th>
-
-                </tr>
+                    </tr>
 
                 </thead>
 
@@ -178,13 +121,13 @@
 
                             </td>
 
-                            <td>
+                            <td class="sku">
 
                                 {{ $detail->product->sku }}
 
                             </td>
 
-                            <td>
+                            <td class="product-name">
 
                                 <strong>
 
@@ -194,21 +137,21 @@
 
                             </td>
 
-                            <td>
+                            <td class="barcode">
 
                                 {{ $detail->product->barcode }}
 
                             </td>
 
-                            <td>
+                            <td class="unit">
 
                                 {{ optional($detail->product->unit)->name }}
 
                             </td>
 
-                            <td class="text-center">
+                            <td class="stock text-center">
 
-                                {{ number_format($detail->product->stock + $detail->qty,2) }}
+                                {{ number_format($detail->product->stock + $detail->qty,2,'.','') }}
 
                             </td>
 
@@ -216,11 +159,11 @@
 
                                 <input
                                     type="number"
-                                    class="form-control qty"
-                                    min="0.01"
-                                    step="0.01"
+                                    class="form-control qty text-center"
+                                    min="1"
+                                    step="1"
                                     name="items[{{ $index }}][qty]"
-                                    value="{{ old("items.$index.qty",$detail->qty) }}">
+                                    value="{{ old("items.$index.qty", $detail->qty) }}">
 
                                 <input
                                     type="hidden"
@@ -238,7 +181,7 @@
                                     min="0"
                                     step="0.01"
                                     name="items[{{ $index }}][unit_price]"
-                                    value="{{ old("items.$index.unit_price",$detail->unit_price) }}">
+                                    value="{{ old("items.$index.unit_price", $detail->unit_price) }}">
 
                             </td>
 
@@ -251,13 +194,13 @@
                                     max="100"
                                     step="0.01"
                                     name="items[{{ $index }}][discount_percent]"
-                                    value="{{ old("items.$index.discount_percent",$detail->discount_percent) }}">
+                                    value="{{ old("items.$index.discount_percent", $detail->discount_percent) }}">
 
                                 <input
                                     type="hidden"
                                     class="discount-amount"
                                     name="items[{{ $index }}][discount_amount]"
-                                    value="{{ old("items.$index.discount_amount",$detail->discount_amount) }}">
+                                    value="{{ old("items.$index.discount_amount", $detail->discount_amount) }}">
 
                             </td>
 
@@ -286,27 +229,25 @@
                         </tr>
 
                     @endforeach
-
                 @endif
 
-                </tbody>
-                <tr id="empty-row"
-                    @if(isset($sale) && $sale->details->count())
-                        style="display:none;"
-                    @endif>
+                    <tr id="empty-row"
+                        @if(isset($sale) && $sale->details->count())
+                            style="display:none;"
+                        @endif>
 
-                    <td colspan="11"
-                        class="text-center text-muted py-4">
+                        <td colspan="11"
+                            class="text-center text-muted py-4">
 
-                        <i class="fas fa-shopping-cart fa-2x mb-2"></i>
+                            <i class="fas fa-shopping-cart fa-2x mb-2"></i>
 
-                        <br>
+                            <br>
 
-                        No sale items added.
+                            No sale items added.
 
-                    </td>
+                        </td>
 
-                </tr>
+                    </tr>
 
                 </tbody>
 
@@ -343,9 +284,9 @@
 
             <input
                 type="number"
-                class="form-control qty"
-                min="0.01"
-                step="0.01"
+                class="form-control qty text-center"
+                min="1"
+                step="1"
                 value="1">
 
             <input
@@ -361,7 +302,7 @@
                 class="form-control unit-price text-right"
                 min="0"
                 step="0.01"
-                value="0">
+                value="0.00">
 
         </td>
 
@@ -407,3 +348,43 @@
     </tr>
 
 </template>
+
+
+@push('css')
+<style>
+
+/* Wide enough that nothing is squeezed; the wrapper scrolls on small screens. */
+#sale-items-table{
+    min-width:1100px;
+    table-layout:auto;
+}
+
+#sale-items-table th,
+#sale-items-table td{
+    vertical-align:middle;
+}
+
+#sale-items-table th:nth-child(1){ width:45px;  }   /* #          */
+#sale-items-table th:nth-child(2){ width:110px; }   /* SKU        */
+#sale-items-table th:nth-child(3){ min-width:240px; } /* Product  */
+#sale-items-table th:nth-child(4){ width:130px; }   /* Barcode    */
+#sale-items-table th:nth-child(5){ width:70px;  }   /* Unit       */
+#sale-items-table th:nth-child(6){ width:90px;  }   /* Stock      */
+#sale-items-table th:nth-child(7){ width:110px; }   /* Qty        */
+#sale-items-table th:nth-child(8){ width:140px; }   /* Unit Price */
+#sale-items-table th:nth-child(9){ width:100px; }   /* Disc %     */
+#sale-items-table th:nth-child(10){ width:150px; }  /* Line Total */
+#sale-items-table th:nth-child(11){ width:70px; }   /* Action     */
+
+#sale-items-table input.form-control{
+    width:100%;
+    min-width:0;
+}
+
+#sale-items-table .subtotal{
+    text-align:right;
+    font-weight:bold;
+}
+
+</style>
+@endpush

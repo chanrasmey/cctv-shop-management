@@ -18,7 +18,7 @@
 
              @if($product->image)
 
-    <img src="{{ asset('storage/'.$product->image) }}"
+    <img src="{{ $product->image_url }}"
          class="img-fluid img-thumbnail"
          style="max-height:300px; cursor:pointer;"
          data-toggle="modal"
@@ -251,7 +251,7 @@
 
             <div class="modal-body text-center">
 
-                <img src="{{ asset('storage/'.$product->image) }}"
+                <img src="{{ $product->image_url }}"
                      class="img-fluid">
 
             </div>

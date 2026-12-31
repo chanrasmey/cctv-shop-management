@@ -9,11 +9,13 @@ class BalanceSheetReportService
 {
     public function __construct(
         protected FinancialSummaryService $financial
-    ) {
-    }
+    ) {}
 
     /**
      * Generate Balance Sheet report.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
      */
     public function report(array $filters = []): array
     {
@@ -25,8 +27,11 @@ class BalanceSheetReportService
 
         $payable = $this->financial->accountsPayable($filters);
 
+        $ownerCapital = $this->financial->openingCapital($filters);
+
         $retainedEarnings = $this->financial->netProfit($filters);
-                $assets = [
+
+        $assets = [
             [
                 'name' => 'Cash',
                 'amount' => $cash,
@@ -49,6 +54,10 @@ class BalanceSheetReportService
         ];
 
         $equity = [
+            [
+                'name' => 'Owner Capital',
+                'amount' => $ownerCapital,
+            ],
             [
                 'name' => 'Retained Earnings',
                 'amount' => $retainedEarnings,
@@ -75,7 +84,7 @@ class BalanceSheetReportService
             'other_liabilities' => 0,
             'total_liabilities' => $totalLiabilities,
 
-            'owner_capital' => 0,
+            'owner_capital' => $ownerCapital,
             'retained_earnings' => $retainedEarnings,
             'current_profit' => 0,
             'total_equity' => $totalEquity,
@@ -93,7 +102,8 @@ class BalanceSheetReportService
     {
         return CompanySetting::first();
     }
-        /**
+
+    /**
      * Report title.
      */
     public function title(): string
@@ -106,6 +116,6 @@ class BalanceSheetReportService
      */
     public function filename(): string
     {
-        return 'balance_sheet_' . now()->format('Ymd_His');
+        return 'balance_sheet_'.now()->format('Ymd_His');
     }
 }

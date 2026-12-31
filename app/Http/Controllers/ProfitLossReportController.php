@@ -6,6 +6,9 @@ use App\Exports\ProfitLossReportExport;
 use App\Services\Reports\PdfReportService;
 use App\Services\Reports\ProfitLossReportService;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfitLossReportController extends Controller
 {
@@ -21,7 +24,7 @@ class ProfitLossReportController extends Controller
         $this->pdfService = $pdfService;
     }
 
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $filters = $request->all();
 
@@ -32,7 +35,7 @@ class ProfitLossReportController extends Controller
         ]);
     }
 
-    public function print(Request $request)
+    public function print(Request $request): View
     {
         $filters = $request->all();
 
@@ -43,7 +46,7 @@ class ProfitLossReportController extends Controller
         ]);
     }
 
-    public function pdf(Request $request)
+    public function pdf(Request $request): Response
     {
         $filters = $request->all();
 
@@ -54,9 +57,9 @@ class ProfitLossReportController extends Controller
         ]);
     }
 
-    public function excel(Request $request)
+    public function excel(Request $request): StreamedResponse
     {
-        $writer = (new ProfitLossReportExport())->export(
+        $writer = (new ProfitLossReportExport)->export(
             $this->service->report($request->all())
         );
 

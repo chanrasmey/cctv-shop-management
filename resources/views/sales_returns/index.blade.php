@@ -1,40 +1,30 @@
 @extends('adminlte::page')
 
-@section('title', 'Sales Return Report')
+@section('title', 'Sales Returns')
 
 @section('content_header')
 <div class="d-flex justify-content-between align-items-center">
 
     <h1 class="mb-0">
         <i class="fas fa-undo text-danger mr-2"></i>
-        Sales Return Report
+        Sales Returns
     </h1>
 
     <div>
 
-        <a href="{{ route('reports.sales_returns.print', request()->query()) }}"
-           target="_blank"
-           class="btn btn-success">
+        <a href="{{ route('sales-returns.create') }}"
+           class="btn btn-primary">
 
-            <i class="fas fa-print"></i>
-            Print
-
-        </a>
-
-        <a href="{{ route('reports.sales_returns.excel', request()->query()) }}"
-           class="btn btn-info">
-
-            <i class="fas fa-file-excel"></i>
-            Excel
+            <i class="fas fa-plus"></i>
+            New Return
 
         </a>
 
-        <a href="{{ route('reports.sales_returns.pdf', request()->query()) }}"
-           target="_blank"
-           class="btn btn-danger">
+        <a href="{{ route('reports.sales_returns') }}"
+           class="btn btn-secondary">
 
-            <i class="fas fa-file-pdf"></i>
-            PDF
+            <i class="fas fa-chart-bar"></i>
+            View Report
 
         </a>
 
@@ -45,26 +35,52 @@
 
 @section('content')
 
+@if(session('success'))
+
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+
+@endif
+
+@if(session('error'))
+
+    <div class="alert alert-danger">
+        {{ session('error') }}
+    </div>
+
+@endif
+
 <div class="card card-outline card-danger">
 
     <div class="card-header">
 
         <h3 class="card-title">
-
             <i class="fas fa-filter mr-1"></i>
-
             Filter
-
         </h3>
 
     </div>
 
     <form method="GET"
-          action="{{ route('reports.sales_returns') }}">
+          action="{{ route('sales-returns.index') }}">
 
         <div class="card-body">
 
             <div class="row">
+
+                <div class="col-md-3">
+
+                    <label>Search</label>
+
+                    <input
+                        type="text"
+                        name="keyword"
+                        class="form-control"
+                        placeholder="Return No or Customer"
+                        value="{{ request('keyword') }}">
+
+                </div>
 
                 <div class="col-md-2">
 
@@ -74,7 +90,7 @@
                         type="date"
                         name="date_from"
                         class="form-control"
-                        value="{{ $filters['date_from'] ?? '' }}">
+                        value="{{ request('date_from') }}">
 
                 </div>
 
@@ -86,11 +102,11 @@
                         type="date"
                         name="date_to"
                         class="form-control"
-                        value="{{ $filters['date_to'] ?? '' }}">
+                        value="{{ request('date_to') }}">
 
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-md-2">
 
                     <label>Customer</label>
 
@@ -106,7 +122,7 @@
 
                             <option
                                 value="{{ $customer->id }}"
-                                @selected(($filters['customer_id'] ?? '') == $customer->id)>
+                                @selected(request('customer_id') == $customer->id)>
 
                                 {{ $customer->name }}
 
@@ -134,7 +150,7 @@
 
                             <option
                                 value="{{ $status }}"
-                                @selected(($filters['status'] ?? '') == $status)>
+                                @selected(request('status') == $status)>
 
                                 {{ $status }}
 
@@ -146,30 +162,33 @@
 
                 </div>
 
-                <div class="col-md-3 d-flex align-items-end">
+                <div class="col-md-1 d-flex align-items-end">
 
-                    <button class="btn btn-primary mr-2">
-
+                    <button class="btn btn-primary btn-block">
                         <i class="fas fa-search"></i>
-
-                        Search
-
                     </button>
-
-                    <a href="{{ route('reports.sales_returns') }}"
-                       class="btn btn-secondary">
-
-                        <i class="fas fa-sync-alt"></i>
-
-                        Reset
-
-                    </a>
 
                 </div>
 
             </div>
 
         </div>
+
+        @if(request()->anyFilled(['keyword', 'date_from', 'date_to', 'customer_id', 'status']))
+
+            <div class="card-footer">
+
+                <a href="{{ route('sales-returns.index') }}"
+                   class="btn btn-sm btn-secondary">
+
+                    <i class="fas fa-sync-alt"></i>
+                    Reset Filters
+
+                </a>
+
+            </div>
+
+        @endif
 
     </form>
 
@@ -183,7 +202,7 @@
 
             <div class="inner">
 
-                <h3>{{ number_format($summary['returns'],2) }}</h3>
+                <h3>{{ number_format($summary['returns']) }}</h3>
 
                 <p>Total Return</p>
 
@@ -280,8 +299,9 @@
                 <th>Invoice</th>
                 <th>Customer</th>
                 <th class="text-center">Items</th>
-                <th class="text-right">Total</th>
+                <th class="text-right">Refund</th>
                 <th class="text-center">Status</th>
+                <th class="text-center" width="140">Action</th>
 
             </tr>
 
@@ -299,7 +319,7 @@
 
                     <td>{{ optional($return->sale)->invoice_no }}</td>
 
-                    <td>{{ optional($return->customer)->name }}</td>
+                    <td>{{ optional($return->customer)->name ?? 'Walk-in Customer' }}</td>
 
                     <td class="text-center">
 
@@ -309,7 +329,7 @@
 
                     <td class="text-right">
 
-                        {{ number_format($return->grand_total,2) }}
+                        {{ number_format($return->subtotal,2) }}
 
                     </td>
 
@@ -323,13 +343,55 @@
 
                     </td>
 
+                    <td class="text-center">
+
+                        <a href="{{ route('sales-returns.show', $return) }}"
+                           class="btn btn-xs btn-info"
+                           title="View">
+
+                            <i class="fas fa-eye"></i>
+
+                        </a>
+
+                        <a href="{{ route('sales-returns.print', $return) }}"
+                           target="_blank"
+                           class="btn btn-xs btn-secondary"
+                           title="Print">
+
+                            <i class="fas fa-print"></i>
+
+                        </a>
+
+                        @if($return->status !== 'Cancelled')
+
+                            <form action="{{ route('sales-returns.cancel', $return) }}"
+                                  method="POST"
+                                  style="display:inline"
+                                  onsubmit="return confirm('Cancel this sales return? This will reverse the refund and restock any returned items.');">
+
+                                @csrf
+                                @method('PATCH')
+
+                                <button class="btn btn-xs btn-danger"
+                                        title="Cancel">
+
+                                    <i class="fas fa-times"></i>
+
+                                </button>
+
+                            </form>
+
+                        @endif
+
+                    </td>
+
                 </tr>
 
             @empty
 
                 <tr>
 
-                    <td colspan="7"
+                    <td colspan="8"
                         class="text-center text-muted py-4">
 
                         No sales returns found.

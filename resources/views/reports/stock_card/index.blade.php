@@ -112,7 +112,7 @@
                                 value="{{ $category->id }}"
                                 @selected(($filters['category_id'] ?? '') == $category->id)>
 
-                                {{ $category->category_name }}
+                                {{ $category->name }}
 
                             </option>
 
@@ -140,7 +140,7 @@
                                 value="{{ $brand->id }}"
                                 @selected(($filters['brand_id'] ?? '') == $brand->id)>
 
-                                {{ $brand->brand_name }}
+                                {{ $brand->name }}
 
                             </option>
 
@@ -346,18 +346,15 @@
 
                 @php
 
-                    $inQty = $movement->movement_type === 'IN'
-                        ? $movement->quantity
-                        : 0;
+                    $inQty = (float) $movement->qty_in;
 
-                    $outQty = $movement->movement_type === 'OUT'
-                        ? $movement->quantity
-                        : 0;
+                    $outQty = (float) $movement->qty_out;
 
                     $badge = match($movement->movement_type){
 
-                        'IN' => 'success',
-                        'OUT' => 'danger',
+                        'Purchase', 'Opening Stock', 'Sales Return' => 'success',
+                        'Sale', 'Purchase Return' => 'danger',
+                        'Adjustment' => 'warning',
                         default => 'secondary',
 
                     };
@@ -368,7 +365,7 @@
 
                     <td>
 
-                        {{ optional($movement->movement_date)->format('Y-m-d') }}
+                        {{ optional($movement->created_at)->format('Y-m-d') }}
 
                     </td>
 
@@ -424,7 +421,7 @@
 
                     <td>
 
-                        {{ $movement->createdBy->name ?? '-' }}
+                        {{ $movement->creator->name ?? '-' }}
 
                     </td>
 

@@ -7,12 +7,17 @@ use App\Models\Purchase;
 use App\Models\PurchaseReturn;
 use App\Models\Sale;
 use App\Models\SalesReturn;
+use App\Models\StockMovement;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 
 class FinancialSummaryService
 {
     /**
      * Total sales revenue.
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function salesRevenue(array $filters = []): float
     {
@@ -27,6 +32,8 @@ class FinancialSummaryService
      * Sales returns.
      *
      * Sales Return table stores subtotal only.
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function salesReturns(array $filters = []): float
     {
@@ -39,6 +46,8 @@ class FinancialSummaryService
 
     /**
      * Net sales.
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function netSales(array $filters = []): float
     {
@@ -51,6 +60,8 @@ class FinancialSummaryService
 
     /**
      * Purchase amount.
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function purchaseAmount(array $filters = []): float
     {
@@ -65,6 +76,8 @@ class FinancialSummaryService
      * Purchase Returns.
      *
      * Purchase Return table stores subtotal only.
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function purchaseReturns(array $filters = []): float
     {
@@ -77,6 +90,8 @@ class FinancialSummaryService
 
     /**
      * Net Purchases.
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function netPurchases(array $filters = []): float
     {
@@ -106,32 +121,36 @@ class FinancialSummaryService
 
     /**
      * Cost Of Goods Sold.
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function costOfGoodsSold(array $filters = []): float
     {
-        $sales = $this->salesQuery($filters)
+        $salesCost = $this->salesQuery($filters)
             ->with('details')
-            ->get();
-
-        return round(
-            $sales->sum(function (Sale $sale) {
-
-                return $sale->details->sum(function ($detail) {
-
-                    return
-                        ((float) $detail->unit_cost)
-                        *
-                        ((float) $detail->qty);
-
+            ->get()
+            ->sum(function (Sale $sale): float {
+                return (float) $sale->details->sum(function ($detail): float {
+                    return ((float) $detail->unit_cost) * ((float) $detail->qty);
                 });
+            });
 
-            }),
-            2
-        );
+        $returnedCost = $this->salesReturnsQuery($filters)
+            ->with('details')
+            ->get()
+            ->sum(function (SalesReturn $salesReturn): float {
+                return (float) $salesReturn->details->sum(function ($detail): float {
+                    return ((float) $detail->unit_cost) * ((float) $detail->qty);
+                });
+            });
+
+        return round($salesCost - $returnedCost, 2);
     }
 
     /**
      * Gross Profit.
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function grossProfit(array $filters = []): float
     {
@@ -151,6 +170,8 @@ class FinancialSummaryService
      * Rent
      * Utility
      * Tax
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function netProfit(array $filters = []): float
     {
@@ -158,68 +179,107 @@ class FinancialSummaryService
     }
 
     /**
-     * Cash Received.
+     * Net Cash Balance (cash collected from sales minus cash paid for purchases).
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function cashBalance(array $filters = []): float
     {
-        return round(
-            (float) $this->salesQuery($filters)
-                ->sum('paid_amount'),
-            2
-        );
+        $returnsBySale = $this->returnsBySale($filters);
+        $returnsByPurchase = $this->returnsByPurchase($filters);
+
+        $cashIn = $this->salesQuery($filters)
+            ->get()
+            ->sum(function (Sale $sale) use ($returnsBySale): float {
+                $returned = $returnsBySale[$sale->id] ?? 0.0;
+
+                return $this->saleSettlement($sale, $returned)['collected'];
+            });
+
+        $cashOut = $this->purchaseQuery($filters)
+            ->get()
+            ->sum(function (Purchase $purchase) use ($returnsByPurchase): float {
+                $returned = $returnsByPurchase[$purchase->id] ?? 0.0;
+
+                return $this->purchaseSettlement($purchase, $returned)['paid'];
+            });
+
+        return round($cashIn - $cashOut, 2);
     }
 
     /**
      * Accounts Receivable.
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function accountsReceivable(array $filters = []): float
     {
-        return round(
+        $returnsBySale = $this->returnsBySale($filters);
 
+        return round(
             $this->salesQuery($filters)
                 ->get()
-                ->sum(function (Sale $sale) {
+                ->sum(function (Sale $sale) use ($returnsBySale): float {
+                    $returned = $returnsBySale[$sale->id] ?? 0.0;
 
-                    return max(
-                        0,
-                        (float) $sale->grand_total
-                        - (float) $sale->paid_amount
-                    );
-
+                    return $this->saleSettlement($sale, $returned)['receivable'];
                 }),
-
             2
-
         );
     }
 
     /**
      * Accounts Payable.
+     *
+     * @param  array<string, mixed>  $filters
      */
     public function accountsPayable(array $filters = []): float
     {
-        return round(
+        $returnsByPurchase = $this->returnsByPurchase($filters);
 
+        return round(
             $this->purchaseQuery($filters)
                 ->get()
-                ->sum(function (Purchase $purchase) {
+                ->sum(function (Purchase $purchase) use ($returnsByPurchase): float {
+                    $returned = $returnsByPurchase[$purchase->id] ?? 0.0;
 
-                    return max(
-                        0,
-                        (float) $purchase->grand_total
-                        - (float) $purchase->paid_amount
-                    );
-
+                    return $this->purchaseSettlement($purchase, $returned)['payable'];
                 }),
-
             2
+        );
+    }
 
+    /**
+     * Opening inventory capital contributed outside purchases.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    public function openingCapital(array $filters = []): float
+    {
+        $query = StockMovement::query()
+            ->whereIn('movement_type', ['Opening Stock', 'Adjustment']);
+
+        if (! empty($filters['date_from'])) {
+            $query->whereDate('created_at', '>=', $filters['date_from']);
+        }
+
+        if (! empty($filters['date_to'])) {
+            $query->whereDate('created_at', '<=', $filters['date_to']);
+        }
+
+        return round(
+            (float) $query->selectRaw('COALESCE(SUM((qty_in - qty_out) * unit_cost), 0) as total')
+                ->value('total'),
+            2
         );
     }
 
     // ===== PART 2 =====
     /**
      * Dashboard Summary.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, float>
      */
     public function dashboard(array $filters = []): array
     {
@@ -265,19 +325,27 @@ class FinancialSummaryService
 
         ];
     }
-        /**
+
+    /**
      * Backward-compatible dashboard summary.
      *
      * This alias preserves compatibility with services that still
      * call dashboardSummary() while the primary implementation
      * remains dashboard().
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, float>
      */
     public function dashboardSummary(array $filters = []): array
     {
         return $this->dashboard($filters);
     }
+
     /**
      * Dashboard cards.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, float>
      */
     public function summary(array $filters = []): array
     {
@@ -292,79 +360,163 @@ class FinancialSummaryService
     }
 
     /**
-     * Sales query.
+     * Apply status filter, defaulting to Completed transactions.
+     *
+     * @template TModel of Model
+     *
+     * @param  Builder<TModel>  $query
+     * @param  array<string, mixed>  $filters
      */
-    protected function salesQuery(array $filters = [])
+    protected function applyStatusFilter(Builder $query, array $filters = []): void
+    {
+        $status = ! empty($filters['status']) ? $filters['status'] : 'Completed';
+
+        $query->where('status', $status);
+    }
+
+    /**
+     * Completed sales return totals keyed by sale_id.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<int, float>
+     */
+    protected function returnsBySale(array $filters = []): array
+    {
+        return $this->salesReturnsQuery($filters)
+            ->selectRaw('sale_id, COALESCE(SUM(subtotal), 0) as total')
+            ->groupBy('sale_id')
+            ->pluck('total', 'sale_id')
+            ->map(fn ($total): float => (float) $total)
+            ->all();
+    }
+
+    /**
+     * Completed purchase return totals keyed by purchase_id.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<int, float>
+     */
+    protected function returnsByPurchase(array $filters = []): array
+    {
+        return $this->purchaseReturnsQuery($filters)
+            ->selectRaw('purchase_id, COALESCE(SUM(subtotal), 0) as total')
+            ->groupBy('purchase_id')
+            ->pluck('total', 'purchase_id')
+            ->map(fn ($total): float => (float) $total)
+            ->all();
+    }
+
+    /**
+     * Compute net cash collected and accounts receivable for a sale.
+     *
+     * @return array{collected: float, receivable: float}
+     */
+    protected function saleSettlement(Sale $sale, float $returned): array
+    {
+        $grandTotal = (float) $sale->grand_total;
+        $collected = max(0.0, min($grandTotal, (float) $sale->paid_amount - (float) $sale->change_amount));
+        $netTotal = max(0.0, $grandTotal - $returned);
+
+        return [
+            'collected' => min($collected, $netTotal),
+            'receivable' => max(0.0, $netTotal - $collected),
+        ];
+    }
+
+    /**
+     * Compute net cash paid and accounts payable for a purchase.
+     *
+     * @return array{paid: float, payable: float}
+     */
+    protected function purchaseSettlement(Purchase $purchase, float $returned): array
+    {
+        $grandTotal = (float) $purchase->grand_total;
+        $paid = max(0.0, min($grandTotal, (float) $purchase->paid_amount));
+        $netTotal = max(0.0, $grandTotal - $returned);
+
+        return [
+            'paid' => min($paid, $netTotal),
+            'payable' => max(0.0, $netTotal - $paid),
+        ];
+    }
+
+    /**
+     * Sales query.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Sale>
+     */
+    protected function salesQuery(array $filters = []): Builder
     {
         $query = Sale::query();
 
-        if (!empty($filters['date_from'])) {
+        if (! empty($filters['date_from'])) {
             $query->whereDate('sale_date', '>=', $filters['date_from']);
         }
 
-        if (!empty($filters['date_to'])) {
+        if (! empty($filters['date_to'])) {
             $query->whereDate('sale_date', '<=', $filters['date_to']);
         }
 
-        if (!empty($filters['customer_id'])) {
+        if (! empty($filters['customer_id'])) {
             $query->where('customer_id', $filters['customer_id']);
         }
 
-        if (!empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
+        $this->applyStatusFilter($query, $filters);
 
         return $query;
     }
 
     /**
      * Purchase query.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Purchase>
      */
-    protected function purchaseQuery(array $filters = [])
+    protected function purchaseQuery(array $filters = []): Builder
     {
         $query = Purchase::query();
 
-        if (!empty($filters['date_from'])) {
+        if (! empty($filters['date_from'])) {
             $query->whereDate('purchase_date', '>=', $filters['date_from']);
         }
 
-        if (!empty($filters['date_to'])) {
+        if (! empty($filters['date_to'])) {
             $query->whereDate('purchase_date', '<=', $filters['date_to']);
         }
 
-        if (!empty($filters['supplier_id'])) {
+        if (! empty($filters['supplier_id'])) {
             $query->where('supplier_id', $filters['supplier_id']);
         }
 
-        if (!empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
+        $this->applyStatusFilter($query, $filters);
 
         return $query;
     }
 
     /**
      * Purchase Return query.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return Builder<PurchaseReturn>
      */
-    protected function purchaseReturnsQuery(array $filters = [])
+    protected function purchaseReturnsQuery(array $filters = []): Builder
     {
         $query = PurchaseReturn::query();
 
-        if (!empty($filters['date_from'])) {
+        if (! empty($filters['date_from'])) {
             $query->whereDate('return_date', '>=', $filters['date_from']);
         }
 
-        if (!empty($filters['date_to'])) {
+        if (! empty($filters['date_to'])) {
             $query->whereDate('return_date', '<=', $filters['date_to']);
         }
 
-        if (!empty($filters['supplier_id'])) {
+        if (! empty($filters['supplier_id'])) {
             $query->where('supplier_id', $filters['supplier_id']);
         }
 
-        if (!empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
+        $this->applyStatusFilter($query, $filters);
 
         return $query;
     }
@@ -372,32 +524,35 @@ class FinancialSummaryService
     // ===== PART 3 =====
     /**
      * Sales Return query.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return Builder<SalesReturn>
      */
-    protected function salesReturnsQuery(array $filters = [])
+    protected function salesReturnsQuery(array $filters = []): Builder
     {
         $query = SalesReturn::query();
 
-        if (!empty($filters['date_from'])) {
+        if (! empty($filters['date_from'])) {
             $query->whereDate('return_date', '>=', $filters['date_from']);
         }
 
-        if (!empty($filters['date_to'])) {
+        if (! empty($filters['date_to'])) {
             $query->whereDate('return_date', '<=', $filters['date_to']);
         }
 
-        if (!empty($filters['customer_id'])) {
+        if (! empty($filters['customer_id'])) {
             $query->where('customer_id', $filters['customer_id']);
         }
 
-        if (!empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
+        $this->applyStatusFilter($query, $filters);
 
         return $query;
     }
 
     /**
      * Products with stock.
+     *
+     * @return Collection<int, Product>
      */
     public function productsInStock(): Collection
     {
@@ -409,6 +564,8 @@ class FinancialSummaryService
 
     /**
      * Low stock products.
+     *
+     * @return Collection<int, Product>
      */
     public function lowStockProducts(): Collection
     {
@@ -451,22 +608,24 @@ class FinancialSummaryService
         }
 
         return round(
-            $products->avg('average_cost'),
+            (float) $products->avg('average_cost'),
             2
         );
     }
 
     /**
      * Inventory statistics.
+     *
+     * @return array<string, float|int>
      */
     public function inventoryStatistics(): array
     {
         return [
-            'total_products'      => $this->totalProducts(),
-            'total_stock'         => $this->totalStock(),
-            'inventory_value'     => $this->inventoryValue(),
-            'average_cost'        => $this->averageInventoryCost(),
-            'low_stock_products'  => $this->lowStockProducts()->count(),
+            'total_products' => $this->totalProducts(),
+            'total_stock' => $this->totalStock(),
+            'inventory_value' => $this->inventoryValue(),
+            'average_cost' => $this->averageInventoryCost(),
+            'low_stock_products' => $this->lowStockProducts()->count(),
         ];
     }
 }

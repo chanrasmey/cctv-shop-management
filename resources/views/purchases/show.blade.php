@@ -158,7 +158,13 @@
                     <tr>
                         <td>{{ $loop->iteration }}</td>
                         <td>{{ $detail->product?->sku }}</td>
-                        <td>{{ $detail->product?->product_name }}</td>
+                        <td>
+                            @if($detail->product)
+                                <a href="{{ route('products.show', $detail->product) }}">
+                                    {{ $detail->product->product_name }}
+                                </a>
+                            @endif
+                        </td>
                         <td class="text-end">{{ number_format($detail->qty, 2) }}</td>
                         <td class="text-end">{{ number_format($detail->returnedQty(), 2) }}</td>
                         <td class="text-end">{{ number_format($detail->returnableQty(), 2) }}</td>

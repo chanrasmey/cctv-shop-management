@@ -1,9 +1,9 @@
 # CCTV Shop ERP
 ## Development Roadmap
 
-Version: v0.9.1
+Version: v1.0.0
 
-Last Updated: 2026-08-03
+Last Updated: 2026-12-31
 
 ---
 
@@ -39,7 +39,7 @@ No milestone is considered complete until all five conditions are satisfied.
 | v0.9.1 | Project Stabilization |
 | v0.9.2 | Sales Module Completion |
 | v0.9.3 | Reports Stabilization |
-| v1.0.0 | Production Release |
+| v1.0.0 | Production Release (Completed 2026-12-31) |
 
 ---
 
@@ -247,6 +247,65 @@ Planned Features
 - Multi-Branch Support
 
 These features are intentionally excluded from Version 1.0 to maintain focus on a stable ERP release.
+
+---
+
+# Milestone 8 (Added 2026-09-05)
+
+## Installation & Services
+
+A scope addition beyond the original v1.0 plan, requested directly.
+Built incrementally, foundational pieces first since Quotations,
+Installation Jobs, and Service Tickets all depend on them existing.
+
+Sub-modules, in build order:
+
+1. **Service Catalog** - Done (v0.9.9). Master data: services the
+   shop offers (installation, maintenance, repair), with pricing and
+   estimated duration.
+2. **Technicians** - Done (v0.9.9). Master data: staff who perform
+   service/installation work, optionally linked to a system login.
+3. **Quotations** - Done (v0.9.15). Customer-facing price quotes
+   referencing the Service Catalog, convertible to an Installation
+   Job.
+4. **Installation Jobs** - Done (v0.9.16). Scheduled/tracked
+   installation work, technician assignment, status workflow.
+5. **Service Tickets** - Done (v0.9.17). Post-installation support/
+   repair requests.
+6. **Maintenance** - Done (v0.9.19). Scheduled recurring maintenance
+   visits.
+7. **Service Reports** - Done (v0.9.19). Reporting across the above.
+
+Status
+
+Complete (7 of 7 sub-modules done)
+
+---
+
+# Milestone 9 (Added 2026-09-05)
+
+## Finance
+
+Not started. Sub-modules: Customer Payments, Supplier Payments,
+Expenses, Income, Financial Reports.
+
+---
+
+# Milestone 10 (Added 2026-09-05)
+
+## Reports Expansion
+
+Not started. Adds Profit and Installation reports to the existing
+Sales/Purchases/Inventory/Financial reporting already built in
+Milestone 4.
+
+---
+
+# Milestone 11 (Added 2026-09-05)
+
+## Settings Additions
+
+Partially complete. Company, Users, Roles & Permissions, and Backup & Restore (`BackupService`, `BackupController`, Artisan `backup`/`restore` commands, `settings/backups` UI) are complete. Remaining: optional Invoice Settings review.
 
 ---
 

@@ -11,6 +11,19 @@ class UpdateSaleRequest extends FormRequest
         return true;
     }
 
+    /**
+     * Apply sane defaults before validation runs.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'payment_method' => $this->input('payment_method', 'Cash'),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -23,6 +36,24 @@ class UpdateSaleRequest extends FormRequest
             'customer_id' => [
                 'nullable',
                 'exists:customers,id',
+            ],
+
+            /*
+             * Required and constrained to the same set the
+             * create form allows. Without this, the status
+             * field could be omitted from a submit and the
+             * service layer would silently reset the sale
+             * back to "Draft" on every edit.
+             */
+            'status' => [
+                'required',
+                'in:Draft,Pending,Completed',
+            ],
+
+            'payment_method' => [
+                'nullable',
+                'string',
+                'in:Cash,ABA,Bank,Credit',
             ],
 
             'paid_amount' => [

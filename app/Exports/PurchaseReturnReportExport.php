@@ -4,22 +4,27 @@ namespace App\Exports;
 
 use App\Models\CompanySetting;
 use App\Models\PurchaseReturn;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Builder;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PurchaseReturnReportExport
 {
+    /** @var array<string, mixed> */
     protected array $filters;
 
+    /**
+     * @param  array<string, mixed>  $filters
+     */
     public function __construct(array $filters = [])
     {
         $this->filters = $filters;
     }
 
-    public function download(string $filename = 'purchase-return-report.xlsx')
+    public function download(string $filename = 'purchase-return-report.xlsx'): StreamedResponse
     {
         $spreadsheet = $this->buildSpreadsheet();
 
@@ -32,11 +37,12 @@ class PurchaseReturnReportExport
 
     protected function buildSpreadsheet(): Spreadsheet
     {
-        $company = CompanySetting::first();
+        $company = CompanySetting::current();
 
         $returns = $this->query()->get();
 
-        $sheet = (new Spreadsheet())->getActiveSheet();
+        $spreadsheet = new Spreadsheet;
+        $sheet = $spreadsheet->getActiveSheet();
 
         $row = 1;
 
@@ -85,7 +91,7 @@ class PurchaseReturnReportExport
 
         foreach ($headers as $index => $header) {
 
-            $cell = chr(65 + $index) . $row;
+            $cell = chr(65 + $index).$row;
 
             $sheet->setCellValue($cell, $header);
 
@@ -108,7 +114,7 @@ class PurchaseReturnReportExport
         }
 
         $row++;
-                $startDataRow = $row;
+        $startDataRow = $row;
 
         foreach ($returns as $return) {
 
@@ -117,8 +123,8 @@ class PurchaseReturnReportExport
             $sheet->setCellValue("C{$row}", $return->purchase->purchase_no ?? '-');
             $sheet->setCellValue("D{$row}", $return->supplier->company_name ?? '-');
             $sheet->setCellValue("E{$row}", $return->details->sum('qty'));
-            $sheet->setCellValue("F{$row}", (float) $return->grand_total);
-            $sheet->setCellValue("G{$row}", (float) $return->refund_amount);
+            $sheet->setCellValue("F{$row}", (float) $return->subtotal);
+            $sheet->setCellValue("G{$row}", (float) $return->subtotal);
             $sheet->setCellValue("H{$row}", $return->status);
 
             $sheet->getStyle("A{$row}:H{$row}")
@@ -190,12 +196,16 @@ class PurchaseReturnReportExport
 
         $sheet->setCellValue(
             "A{$row}",
-            'Generated : ' . now()->format('Y-m-d H:i:s')
+            'Generated : '.now()->format('Y-m-d H:i:s')
         );
-                return $spreadsheet;
+
+        return $spreadsheet;
     }
 
-    protected function query()
+    /**
+     * @return Builder<PurchaseReturn>
+     */
+    protected function query(): Builder
     {
         return PurchaseReturn::query()
             ->with([
@@ -204,7 +214,7 @@ class PurchaseReturnReportExport
                 'details',
             ])
             ->when(
-                !empty($this->filters['date_from']),
+                ! empty($this->filters['date_from']),
                 fn ($query) => $query->whereDate(
                     'return_date',
                     '>=',
@@ -212,7 +222,7 @@ class PurchaseReturnReportExport
                 )
             )
             ->when(
-                !empty($this->filters['date_to']),
+                ! empty($this->filters['date_to']),
                 fn ($query) => $query->whereDate(
                     'return_date',
                     '<=',
@@ -220,14 +230,14 @@ class PurchaseReturnReportExport
                 )
             )
             ->when(
-                !empty($this->filters['supplier_id']),
+                ! empty($this->filters['supplier_id']),
                 fn ($query) => $query->where(
                     'supplier_id',
                     $this->filters['supplier_id']
                 )
             )
             ->when(
-                !empty($this->filters['status']),
+                ! empty($this->filters['status']),
                 fn ($query) => $query->where(
                     'status',
                     $this->filters['status']

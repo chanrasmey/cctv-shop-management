@@ -18,14 +18,19 @@
 
             <label>Payment Method</label>
 
+            @php
+                $selectedPaymentMethod = old('payment_method', $sale->payment_method ?? 'Cash');
+                $selectedStatus = old('status', $sale->status ?? 'Completed');
+            @endphp
+
             <select name="payment_method"
                     id="payment_method"
                     class="form-control">
 
-                <option value="Cash">Cash</option>
-                <option value="ABA">ABA KHQR</option>
-                <option value="Bank">Bank Transfer</option>
-                <option value="Credit">Credit</option>
+                <option value="Cash" @selected($selectedPaymentMethod === 'Cash')>Cash</option>
+                <option value="ABA" @selected($selectedPaymentMethod === 'ABA')>ABA KHQR</option>
+                <option value="Bank" @selected($selectedPaymentMethod === 'Bank')>Bank Transfer</option>
+                <option value="Credit" @selected($selectedPaymentMethod === 'Credit')>Credit</option>
 
             </select>
 
@@ -39,7 +44,7 @@
                    class="form-control form-control-lg text-right"
                    name="paid_amount"
                    id="paid_amount"
-                   value="0"
+                   value="{{ old('paid_amount', $sale->paid_amount ?? 0) }}"
                    min="0"
                    step="0.01">
 
@@ -52,13 +57,13 @@
             <input type="text"
                    class="form-control text-right"
                    id="balance_display"
-                   value="0.00"
+                   value="{{ number_format(old('balance', $sale->balance ?? 0), 2, '.', '') }}"
                    readonly>
 
             <input type="hidden"
                    name="balance"
                    id="balance"
-                   value="0">
+                   value="{{ old('balance', $sale->balance ?? 0) }}">
 
         </div>
 
@@ -69,13 +74,13 @@
             <input type="text"
                    class="form-control text-right"
                    id="change_display"
-                   value="0.00"
+                   value="{{ number_format(old('change_amount', $sale->change_amount ?? 0), 2, '.', '') }}"
                    readonly>
 
             <input type="hidden"
                    name="change_amount"
                    id="change_amount"
-                   value="0">
+                   value="{{ old('change_amount', $sale->change_amount ?? 0) }}">
 
         </div>
 
@@ -86,9 +91,9 @@
             <select name="status"
                     class="form-control">
 
-                <option value="Draft">Draft</option>
-                <option value="Pending">Pending</option>
-                <option value="Completed" selected>
+                <option value="Draft" @selected($selectedStatus === 'Draft')>Draft</option>
+                <option value="Pending" @selected($selectedStatus === 'Pending')>Pending</option>
+                <option value="Completed" @selected($selectedStatus === 'Completed')>
                     Completed
                 </option>
 
@@ -103,7 +108,7 @@
 
                 <i class="fas fa-save"></i>
 
-                Save Sale
+                {{ isset($sale) ? 'Update Sale' : 'Save Sale' }}
 
             </button>
 

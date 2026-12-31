@@ -157,7 +157,7 @@ body{
 @if(!empty($company?->logo))
 
 <img
-src="{{ public_path('storage/'.$company->logo) }}"
+src="{{ $company->logo_url }}"
 width="80">
 
 @endif
@@ -283,11 +283,11 @@ $filters['supplier_id'] ?? null
     </td>
 
     <td class="text-right">
-        {{ number_format($return->grand_total,2) }}
+        {{ number_format($return->subtotal,2) }}
     </td>
 
     <td class="text-right">
-        {{ number_format($return->refund_amount,2) }}
+        {{ number_format($return->subtotal,2) }}
     </td>
 
     <td class="text-center">

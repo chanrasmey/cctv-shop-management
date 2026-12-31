@@ -205,13 +205,13 @@
 
         <td>
 
-            {{ $item->category->category_name ?? '-' }}
+            {{ $item->category->name ?? '-' }}
 
         </td>
 
         <td>
 
-            {{ $item->brand->brand_name ?? '-' }}
+            {{ $item->brand->name ?? '-' }}
 
         </td>
 
